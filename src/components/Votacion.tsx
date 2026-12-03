@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type CSSProperties } from "react";
 import { votar, type ResultadoVoto } from "@/app/acciones";
 import { fechaLarga, hora } from "@/lib/fechas";
 import type { Candidata, Recuento, Votacion as TVotacion } from "@/lib/tipos";
@@ -15,11 +15,15 @@ function Portada({ c, i }: { c: Candidata; i: number }) {
   }
   const [a, b] = TONOS[i % TONOS.length];
   return (
-    <div className="vt-cover" style={{ background: `linear-gradient(160deg,${a},${b})` }} aria-hidden="true">
+    <span className="vt-cover" style={{ background: `linear-gradient(160deg,${a},${b})` }} aria-hidden="true">
       <span className="t">{c.titulo}</span><span className="a">{c.autora}</span>
-    </div>
+    </span>
   );
 }
+
+/** Alturas de los lomos, para que la estantería no quede de regla. */
+const ALTURAS = [270, 300, 285, 260, 290];
+const iniciales = (autora: string) => autora.split(/\s+/).filter(Boolean).map((p) => p[0]).join("").slice(0, 3);
 
 const porcentaje = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
 
@@ -52,6 +56,7 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
   const votado = res?.ok ? res : null;
   const elegidaFinal = votado?.elegida ?? elegida;
   const abierta = !ganadora && !cerrada && !votado?.ok;
+  const fichaLomo = v.candidatas.find((c) => c.id === elegidaFinal);
 
   if (ganadora) {
     const total = Object.values(resultados ?? {}).reduce((s, n) => s + n, 0);
@@ -76,7 +81,7 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
   }
 
   return (
-    <section id="votacion" className="vt">
+    <section id="votacion" className={`vt ${v.candidatas.length >= 4 ? "vt-muchas" : ""}`}>
       <div className="wrap">
         <div className="sec-head">
           <div><span className="eyebrow cond">Libro de {nombreMes}</span><h2 className="groovy">¡Tú eliges!</h2></div>
@@ -88,22 +93,61 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
           </div>
         </div>
 
-        <div className="vt-candidatas" role={abierta ? "radiogroup" : undefined} aria-label="Libros candidatos">
+        {/* Libros de frente. En el móvil, con 4 o 5 candidatas, se ven como lomos (vt-muchas). */}
+        <div className="vt-frente" role={abierta ? "radiogroup" : undefined} aria-label="Libros candidatos">
           {v.candidatas.map((c, i) => {
             const sel = c.id === elegidaFinal;
             return (
-              <button key={c.id} type="button" className={`vt-cand ${sel ? "sel" : ""}`} disabled={!abierta}
+              <button key={c.id} type="button" className={`vt-libro ${sel ? "sel" : ""}`} disabled={!abierta}
                 role={abierta ? "radio" : undefined} aria-checked={abierta ? sel : undefined}
                 onClick={() => setElegida(c.id)}>
-                <span className="cinta" aria-hidden="true" />
-                <span className="marca" aria-hidden="true">💋</span>
-                <Portada c={c} i={i} />
-                <h4>{c.titulo}</h4>
-                <span className="autora">{c.autora}</span>
-                <span className="datos">{c.paginas} páginas</span>
+                <span className="vt-obj">
+                  <span className="vt-hojas" aria-hidden="true" />
+                  <Portada c={c} i={i} />
+                  <span className="vt-cinta" aria-hidden="true" />
+                  <span className="vt-beso" aria-hidden="true">💋</span>
+                </span>
+                <span className="vt-ficha">
+                  <span className="tit">{c.titulo}</span>
+                  <span className="autora">{c.autora}</span>
+                  <span className="datos">{c.paginas} páginas</span>
+                </span>
               </button>
             );
           })}
+        </div>
+
+        <div className="vt-lomos">
+          <div className="vt-estante" role={abierta ? "radiogroup" : undefined} aria-label="Libros candidatos">
+            {v.candidatas.map((c, i) => {
+              const sel = c.id === elegidaFinal;
+              const [a, b] = TONOS[i % TONOS.length];
+              return (
+                <button key={c.id} type="button" className={`vt-lomo ${sel ? "sel" : ""}`} disabled={!abierta}
+                  role={abierta ? "radio" : undefined} aria-checked={abierta ? sel : undefined}
+                  aria-label={`${c.titulo}, de ${c.autora}`} onClick={() => setElegida(c.id)}
+                  style={{ "--h": `${ALTURAS[i % ALTURAS.length]}px`, background: `linear-gradient(90deg,${a},${b})` } as CSSProperties}>
+                  <span className="t" aria-hidden="true">{c.titulo}</span>
+                  <span className="a" aria-hidden="true">{iniciales(c.autora)}</span>
+                  <span className="vt-beso" aria-hidden="true">💋</span>
+                </button>
+              );
+            })}
+            <span className="vt-sujeta" aria-hidden="true">💋</span>
+          </div>
+          <div className="vt-fichalomo" aria-live="polite">
+            {fichaLomo ? (
+              <>
+                <Portada c={fichaLomo} i={v.candidatas.indexOf(fichaLomo)} />
+                <div>
+                  <span className="eyebrow cond">Has elegido</span>
+                  <h4>{fichaLomo.titulo}</h4>
+                  <div className="autora">{fichaLomo.autora}</div>
+                  <div className="datos">{fichaLomo.paginas} páginas</div>
+                </div>
+              </>
+            ) : <p className="pista">Toca un libro de la estantería para verlo ☝️</p>}
+          </div>
         </div>
 
         {votado ? (
@@ -116,13 +160,13 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
           <div className="vt-votar">
             <div>
               <h3 className="groovy">Dale tu beso a un libro</h3>
-              <p>Toca la portada que más te apetezca y deja tu email. Un voto por persona: si vuelves a votar, cambias tu voto.</p>
+              <p>Toca el libro que más te apetezca y deja tu email. Un voto por persona: si vuelves a votar, cambias tu voto.</p>
             </div>
             <form action={accion}>
               <input type="hidden" name="candidata" value={elegida ?? ""} />
               <input type="text" name="web" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
               <div className="elegida" aria-live="polite">
-                {elegida ? <>Tu voto: <b>{v.candidatas.find((c) => c.id === elegida)?.titulo}</b></> : "Aún no has elegido: toca una portada ☝️"}
+                {elegida ? <>Tu voto: <b>{v.candidatas.find((c) => c.id === elegida)?.titulo}</b></> : "Aún no has elegido: toca un libro ☝️"}
               </div>
               <label className="sr-only" htmlFor="vt-email">Email</label>
               <input id="vt-email" name="email" type="email" required autoComplete="email" placeholder="tu@email.com" />

@@ -64,6 +64,7 @@ Tamaños: los títulos usan `clamp()` para adaptarse (por ejemplo `.sec-head h2`
 | **Tarjeta de actividad** (`.ticket`) | Una entrada de cine: tarjeta blanca con el bloque de fecha rosa (día en Shrikhand y mes en Oswald), línea perforada con medias lunas y abajo el aforo con su barra y el botón. «Completo» y «Últimas plazas» van como sello en diagonal. La descripción larga va plegada en «Más información». |
 | **Libro del mes** | Sobre papel rayado, tarjeta blanca con una cinta rosa encima. La portada tiene esquinas asimétricas (como un libro de verdad) y sombra. |
 | **Polaroids** | Fondo blanco, más margen abajo, pie en Pinyon Script, giradas de -7° a 6° y alguna con un clip. |
+| **Libros de la votación** | Las candidatas son libros de frente sobre una balda, todos igual de gruesos, con la portada (la foto si la hay; si no, una dibujada con el título en Pinyon Script). El elegido sube y le sale una cinta roja de marcapáginas con un 💋. En el móvil, con 4 o 5 candidatas, pasan a ser lomos en una estantería con un sujetalibros rosa, y debajo una ficha del libro elegido. |
 | **Pasos «Cómo funciona»** | Notas de papel ligeramente giradas (±1,5°). En el móvil, rectas. |
 | **Pastillas** (`.pill`) | Estados pequeños: Gratis (verde), precio, quedan plazas, completo. |
 | **Formularios** | Campos con borde `1.5px` y esquinas de 10–12px. Al enfocarlos, el borde pasa a rojo. Siempre con `<label>`. |

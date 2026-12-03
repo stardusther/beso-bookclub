@@ -266,23 +266,53 @@
 .vt-cuenta{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 16px 8px 10px;box-shadow:var(--sombra);font-size:14px;max-width:100%}
 .vt-cuenta .reloj{flex:none;width:30px;height:30px;border-radius:50%;background:var(--rosa-claro);display:grid;place-items:center}
 .vt-cuenta b{color:var(--rojo)}
-.vt-candidatas{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,230px));justify-content:center;gap:36px;margin:8px auto 0}
-.vt-cand{position:relative;display:flex;flex-direction:column;background:#fff;padding:14px 14px 18px;box-shadow:var(--sombra);transition:transform .2s;cursor:pointer;border:0;text-align:left;font:inherit;color:inherit}
-.vt-cand:nth-child(3n+1){transform:rotate(-2deg)}.vt-cand:nth-child(3n+2){transform:rotate(1.2deg)}.vt-cand:nth-child(3n){transform:rotate(-.8deg)}
-.vt-cand:not([disabled]):hover{transform:rotate(0) translateY(-4px)}
-.vt-cand[disabled]{cursor:default}
-.vt-cand:focus-visible{outline:3px solid var(--rojo);outline-offset:4px}
-.vt-cand .cinta{position:absolute;top:-12px;left:50%;width:90px;height:24px;background:rgba(244,184,208,.8);transform:translateX(-50%) rotate(-3deg)}
 .vt-cover{display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:2/3;width:100%;border-radius:2px 6px 6px 2px;padding:18px 16px;color:#f6e6d6;box-shadow:inset 6px 0 10px -6px rgba(0,0,0,.4)}
 .vt-cover.vt-foto{padding:0;object-fit:cover}
 .vt-cover .t{font-family:var(--f-script);font-size:30px;line-height:1.05}
 .vt-cover .a{font-family:var(--f-cond);letter-spacing:.2em;font-size:11px;text-transform:uppercase}
-.vt-cand h4{margin:14px 0 0;font-size:17px;line-height:1.2}
-.vt-cand .autora{font-family:var(--f-script);font-size:23px;color:var(--rojo);line-height:1.25}
-.vt-cand .datos{font-size:13px;color:var(--tinta-suave);margin-top:2px}
-.vt-cand .marca{position:absolute;top:22px;right:22px;width:46px;height:46px;border-radius:50%;background:#fff;display:none;place-items:center;font-size:24px;box-shadow:0 6px 14px -6px rgba(0,0,0,.5);transform:rotate(-12deg);z-index:1}
-.vt-cand.sel{outline:3px solid var(--rojo);outline-offset:4px}
-.vt-cand.sel .marca{display:grid}
+/* Libros de frente sobre una balda */
+.vt-frente{--w:clamp(96px,22vw,190px);position:relative;display:flex;justify-content:center;align-items:flex-start;gap:clamp(18px,4vw,56px);padding:44px 12px 0}
+.vt-muchas .vt-frente{--w:clamp(80px,15vw,160px)}
+.vt-frente::after{content:"";position:absolute;left:0;right:0;top:calc(44px + var(--w) * 1.5);height:14px;background:linear-gradient(#7a4a46,#5a3431);border-radius:3px;box-shadow:0 14px 20px -10px rgba(80,20,20,.5)}
+.vt-libro{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;width:var(--w)}
+.vt-libro[disabled],.vt-lomo[disabled]{cursor:default}
+.vt-libro:focus-visible,.vt-lomo:focus-visible{outline:3px solid var(--rojo);outline-offset:6px;border-radius:4px}
+.vt-obj{position:relative;width:100%;aspect-ratio:2/3;transition:translate .25s}
+.vt-libro:nth-child(3n+1) .vt-obj{rotate:-2deg}.vt-libro:nth-child(3n+2) .vt-obj{rotate:1.5deg}.vt-libro:nth-child(3n) .vt-obj{rotate:-1deg}
+.vt-obj .vt-cover{position:absolute;inset:0;height:100%;padding:12% 11%;z-index:2;box-shadow:inset 7px 0 8px -5px rgba(0,0,0,.45),var(--sombra)}
+.vt-obj .vt-cover.vt-foto{padding:0}
+.vt-obj .vt-cover .t{font-size:clamp(20px,3vw,32px);line-height:1.02}
+.vt-obj .vt-cover .a{font-size:clamp(8px,1vw,11px)}
+.vt-hojas{position:absolute;top:3%;bottom:1%;right:-12px;width:12px;background:repeating-linear-gradient(90deg,#fffaf2 0 2px,#e9dccb 2px 3px);border-radius:0 3px 3px 0;transform:skewY(-12deg);transform-origin:left;box-shadow:inset -2px 0 3px rgba(0,0,0,.12)}
+.vt-cinta{position:absolute;bottom:100%;left:58%;width:16px;height:0;background:var(--rojo);z-index:1;transition:height .3s;clip-path:polygon(0 0,50% 8px,100% 0,100% 100%,0 100%)}
+.vt-beso{position:absolute;z-index:4;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px;box-shadow:0 6px 14px -6px rgba(0,0,0,.5);transform:scale(0) rotate(-12deg);transition:transform .25s}
+.sel .vt-beso{transform:scale(1) rotate(-12deg)}
+.vt-libro .vt-beso{top:-18px;right:-14px}
+.vt-libro.sel .vt-obj{translate:0 -14px}
+.vt-libro.sel .vt-cinta{height:30px}
+.vt-libro:not([disabled]):not(.sel):hover .vt-obj{translate:0 -6px}
+.vt-libro .vt-ficha{margin-top:34px;text-align:center}
+.vt-libro .vt-ficha>span{display:block}
+.vt-libro .tit{font-weight:700;font-size:clamp(14px,1.8vw,17px);line-height:1.2}
+.vt-libro .autora,.vt-fichalomo .autora{font-family:var(--f-script);font-size:clamp(20px,2.2vw,23px);color:var(--rojo);line-height:1.2}
+.vt-libro .datos,.vt-fichalomo .datos{font-size:13px;color:var(--tinta-suave)}
+/* Lomos en la estantería (solo en el móvil con 4 o 5 candidatas) */
+.vt-lomos{display:none}
+.vt-estante{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px;padding:40px 10px 0;min-height:320px}
+.vt-estante::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(#7a4a46,#5a3431);border-radius:3px;box-shadow:0 14px 20px -10px rgba(80,20,20,.5)}
+.vt-lomo{all:unset;cursor:pointer;position:relative;width:54px;height:var(--h);border-radius:4px 4px 2px 2px;color:#f6e6d6;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px 0 12px;box-shadow:inset 4px 0 6px -3px rgba(255,255,255,.25),inset -6px 0 8px -4px rgba(0,0,0,.45),var(--sombra);transition:translate .25s,rotate .25s;transform-origin:bottom left}
+.vt-lomo::before,.vt-lomo::after{content:"";position:absolute;left:0;right:0;height:3px;background:rgba(246,230,214,.55)}
+.vt-lomo::before{top:30px}.vt-lomo::after{bottom:44px}
+.vt-lomo .t{writing-mode:vertical-rl;rotate:180deg;font-family:var(--f-cond);font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;line-height:1.1;text-align:center;max-height:calc(var(--h) - 110px);margin-top:28px;overflow:hidden}
+.vt-lomo .a{font-family:var(--f-groovy);font-size:13px}
+.vt-lomo.sel{translate:0 -24px;rotate:-4deg}
+.vt-lomo .vt-beso{top:-16px;left:50%;width:38px;height:38px;margin-left:-19px;font-size:19px}
+.vt-sujeta{width:30px;height:110px;background:var(--rosa);border-radius:16px 16px 2px 2px;margin-left:6px;display:grid;place-items:center;font-size:18px;box-shadow:var(--sombra)}
+.vt-fichalomo{position:relative;margin-top:40px;background:#fff;box-shadow:var(--sombra);padding:18px;display:grid;grid-template-columns:90px 1fr;gap:16px;align-items:center;rotate:1deg}
+.vt-fichalomo::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:24px;background:rgba(244,184,208,.85);transform:translateX(-50%) rotate(-3deg)}
+.vt-fichalomo .vt-cover{padding:12px 10px}.vt-fichalomo .vt-cover .t{font-size:20px}.vt-fichalomo .vt-cover .a{font-size:7px}
+.vt-fichalomo h4{margin:4px 0 0;font-size:18px;line-height:1.15}
+.vt-fichalomo .pista{font-size:14px;color:var(--tinta-suave);margin:0;grid-column:1/-1;text-align:center}
 .vt-votar{margin-top:44px;background:var(--rojo);color:#fff;border-radius:18px;padding:28px;display:grid;grid-template-columns:1fr 1.2fr;gap:28px;align-items:center}
 .vt-votar h3{margin:0;font-size:30px;color:var(--rosa-claro);line-height:1.1}
 .vt-votar p{margin:8px 0 0}
@@ -309,10 +339,13 @@
 .vt-ganadora h3{font-size:clamp(32px,5vw,44px);margin:4px 0 0;line-height:1.05}
 .vt-ganadora .autora{font-family:var(--f-script);font-size:32px;color:var(--rojo)}
 @media (max-width:760px){
-  .vt-candidatas{grid-template-columns:repeat(2,1fr);gap:22px 16px}
-  .vt-cand{padding:10px 10px 14px}
-  .vt-cover .t{font-size:24px}
-  .vt-cand .marca{top:16px;right:16px;width:38px;height:38px;font-size:20px}
+  .vt-frente{gap:14px}
+  .vt-libro .vt-ficha{margin-top:30px}
+  .vt-libro .vt-beso{width:34px;height:34px;font-size:17px;top:-14px;right:-10px}
+  .vt-cinta{width:11px}
+  .vt-hojas{right:-8px;width:8px}
+  .vt-muchas .vt-frente{display:none}
+  .vt-muchas .vt-lomos{display:block}
   .vt-votar{grid-template-columns:1fr;padding:22px}
   .vt-fila{grid-template-columns:1fr 50px}.vt-barra{grid-column:1/-1;grid-row:2}
   .vt-ganadora{grid-template-columns:1fr;padding:24px}.vt-ganadora .vt-cover{max-width:200px;margin:0 auto}

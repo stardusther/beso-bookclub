@@ -62,7 +62,7 @@ export function Actividades({ actividades }: { actividades: ActividadPublica[] }
               </div>
               <ul className="meta">
                 <li><Icono tipo="hora" /><span>{a.fecha_por_concretar ? "Fecha por concretar: te avisamos por email" : `${diaSemana(a.inicio)} · ${rangoHoras(a.inicio, a.fin)}`}</span></li>
-                <li><Icono tipo="lugar" /><a href={mapsUrl(a)} target="_blank" rel="noopener noreferrer">{a.lugar}</a></li>
+                <li><Icono tipo="lugar" />{/^por (concretar|decidir)/i.test(a.lugar) && !a.lugar_url ? <span>Lugar por concretar</span> : <a href={mapsUrl(a)} target="_blank" rel="noopener noreferrer">{a.lugar}</a>}</li>
                 {a.nota && <li><Icono tipo="info" /><span>{a.nota}</span></li>}
               </ul>
               {a.descripcion && (

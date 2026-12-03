@@ -7,7 +7,8 @@ import { emailRecordatorio, type ActividadEmail } from "@/lib/plantillas";
 /**
  * Se ejecuta una vez al día (vercel.json). Manda el recordatorio a las confirmadas
  * de las actividades de mañana (o de hoy, si se crearon tarde y aún no se avisó).
- * También mantiene despierta la base de datos del plan gratuito.
+ * También borra las inscripciones de actividades de hace más de 12 meses
+ * (lo que dice /privacidad) y mantiene despierta la base de datos del plan gratuito.
  */
 export async function GET(req: NextRequest) {
   if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -30,5 +31,14 @@ export async function GET(req: NextRequest) {
     const { data: lista } = await sb.from("inscripciones").select("nombre, email, token").eq("actividad_id", a.id).eq("estado", "confirmada");
     resumen[a.titulo] = await enviarVarios((lista ?? []).map((i) => ({ para: { email: i.email, nombre: i.nombre }, ...emailRecordatorio(i.nombre, a, i.token) })));
   }
-  return NextResponse.json({ ok: true, enviados: resumen });
+
+  const haceUnAno = new Date(ahora);
+  haceUnAno.setFullYear(haceUnAno.getFullYear() - 1);
+  const { data: viejas } = await sb.from("actividades").select("id").lt("inicio", haceUnAno.toISOString());
+  let borradas = 0;
+  if (viejas?.length) {
+    const { count } = await sb.from("inscripciones").delete({ count: "exact" }).in("actividad_id", viejas.map((v) => v.id));
+    borradas = count ?? 0;
+  }
+  return NextResponse.json({ ok: true, enviados: resumen, inscripciones_borradas: borradas });
 }

@@ -16,7 +16,7 @@ export default function Privacidad() {
       </ul>
       <p>La base legal es tu consentimiento, que puedes retirar cuando quieras.</p>
       <h2>Cuánto tiempo</h2>
-      <p>Las inscripciones se borran [12] meses después de la actividad. Los datos de miembros, mientras sigas en el club.</p>
+      <p>Las inscripciones a actividades se borran solas 12 meses después de la actividad. Los datos de miembros del club se guardan hasta que pidas que los borremos.</p>
       <h2>Con quién se comparten</h2>
       <p>Con nadie para fines comerciales. Usamos proveedores técnicos para alojar la web y enviar emails (Supabase, Vercel y Brevo), con servidores en la Unión Europea siempre que es posible.</p>
       <h2>Tus derechos</h2>

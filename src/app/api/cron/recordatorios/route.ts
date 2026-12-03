@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const ahora = new Date();
   const manana = localDesdeIso(new Date(ahora.getTime() + 864e5).toISOString()).fecha;
   const { data: acts, error } = await sb.from("actividades")
-    .select("id, titulo, inicio, fin, lugar, precio, nota, fecha_por_concretar")
+    .select("id, titulo, inicio, fin, lugar, precio, precio_voluntad, nota, fecha_por_concretar")
     .eq("recordatorio", true).eq("publicada", true).eq("fecha_por_concretar", false).is("recordatorio_enviado_at", null)
     .gt("inicio", ahora.toISOString()).lt("inicio", new Date(ahora.getTime() + 2 * 864e5).toISOString());
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

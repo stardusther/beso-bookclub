@@ -13,6 +13,7 @@ export type ActividadPublica = {
   nota: string | null;
   aforo: number;
   precio: number;
+  precio_voluntad: boolean;
   lista_espera: boolean;
   imagen_url: string | null;
   ocupadas: number;

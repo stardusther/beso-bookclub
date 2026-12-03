@@ -26,7 +26,8 @@ export function ActividadForm({ a }: { a?: Actividad }) {
           </div></div>
         <div className="f"><label htmlFor="aforo">Aforo</label><input id="aforo" name="aforo" type="number" min={1} required defaultValue={a?.aforo ?? 25} /></div>
         <div className="f"><label htmlFor="precio">Precio (€)</label><input id="precio" name="precio" type="number" min={0} step="0.5" defaultValue={a && a.precio > 0 ? a.precio : ""} placeholder="Gratis" />
-          <span className="ayuda">Vacío = gratis. Se paga en la actividad, en efectivo o Bizum.</span></div>
+          <span className="ayuda">Vacío = gratis. Se paga en la actividad, en efectivo o Bizum.</span>
+          <label className="check" style={{ marginTop: 6 }}><input type="checkbox" name="precio_voluntad" defaultChecked={a?.precio_voluntad ?? false} /> La voluntad (sin precio fijo, p. ej. propina)</label></div>
         <div className="f full"><label htmlFor="lugar">Lugar</label><input id="lugar" name="lugar" required defaultValue={a?.lugar} placeholder="Librería · Calle, número" /><span className="ayuda">Se enlaza solo a Google Maps</span></div>
         <div className="f full"><label htmlFor="lugar_url">Enlace del mapa (opcional)</label><input id="lugar_url" name="lugar_url" type="url" defaultValue={a?.lugar_url ?? ""} placeholder="Solo si Maps no lo encuentra bien" /></div>
         <div className="f full"><label htmlFor="descripcion">Descripción (opcional)</label><textarea id="descripcion" name="descripcion" rows={8} maxLength={6000} defaultValue={a?.descripcion ?? ""} placeholder="Cuenta en qué consiste: el plan, quién la guía, qué hay que llevar…" /><span className="ayuda">En la web sale plegada bajo «Más información». Los saltos de línea se respetan.</span></div>

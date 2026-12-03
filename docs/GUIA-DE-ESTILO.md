@@ -99,7 +99,7 @@ Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 820, 128
 - **Lenguaje inclusivo.** Cuando escribimos a la gente, evitamos el femenino y el masculino genérico: «¡Ya eres de BESO!» en lugar de «Bienvenida». Si hace falta, «chic@s». Los textos que mandan las organizadoras se respetan tal cual.
 - **Frases cortas** y lo importante primero: fecha, hora, lugar y precio.
 - Formato de fechas: «Sábado 12 de diciembre · 18:00 – 20:00», siempre en hora de Granada. Las fechas sin decidir se escriben «Fecha por concretar».
-- Precios: «5 €» (con espacio). Lo gratis se escribe «Gratis». Recordamos siempre que se paga allí, en efectivo o Bizum.
+- Precios: «5 €» (con espacio). Lo gratis se escribe «Gratis», y lo que no tiene precio fijo (propinas), «La voluntad». Recordamos siempre que se paga allí, en efectivo o Bizum.
 - Comillas españolas « » para títulos de libros y actividades.
 - Los errores dicen qué hacer: «Revisa el email», «Espera un minuto antes de pedir otro enlace».
 

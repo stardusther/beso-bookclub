@@ -40,7 +40,7 @@ export async function inscribirse(_: unknown, form: FormData): Promise<Resultado
 
   if (!data.ya_estaba) {
     const { data: a } = await supabaseSistema()
-      .from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota, fecha_por_concretar").eq("id", actividad).single<ActividadEmail>();
+      .from("actividades").select("id, titulo, inicio, fin, lugar, precio, precio_voluntad, nota, fecha_por_concretar").eq("id", actividad).single<ActividadEmail>();
     if (a) {
       const e = data.estado === "confirmada" ? emailConfirmada(nombre, a, data.token) : emailEspera(nombre, a, data.token);
       await enviarEmail({ para: { email, nombre }, ...e });

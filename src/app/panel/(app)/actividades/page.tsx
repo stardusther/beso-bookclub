@@ -42,7 +42,7 @@ export default async function Actividades({ searchParams }: { searchParams: Prom
                         {!e.publicada && <span className="pill espera">Oculta</span>}
                         {libres <= 0 ? <span className="pill lleno">Completo{e.en_espera ? ` · ${e.en_espera} en espera` : ""}</span>
                           : <span className={`pill ${libres <= 3 ? "pocas" : "ok"}`}>Quedan {libres}</span>}
-                        {e.precio > 0 ? <span className="pill pocas">{e.precio} €</span> : <span className="pill ok">Gratis</span>}
+                        {e.precio_voluntad ? <span className="pill pocas">La voluntad</span> : e.precio > 0 ? <span className="pill pocas">{e.precio} €</span> : <span className="pill ok">Gratis</span>}
                       </div>
                     </td>
                     <td className="ocultar-movil">{e.ocupadas}/{e.aforo}<div className="mini-barra"><i style={{ width: `${Math.min(100, (e.ocupadas / e.aforo) * 100)}%` }} /></div></td>

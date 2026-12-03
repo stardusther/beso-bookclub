@@ -114,7 +114,7 @@ export async function guardarActividad(_: Estado, f: FormData): Promise<Estado> 
   const fila = {
     titulo: d.titulo, tipo: d.tipo, etiqueta: opcional(f, "etiqueta"), inicio, fin, lugar: d.lugar,
     lugar_url: opcional(f, "lugar_url"), nota: opcional(f, "nota"), aforo: d.aforo, precio: d.precio,
-    descripcion: opcional(f, "descripcion"), fecha_por_concretar: porConcretar,
+    descripcion: opcional(f, "descripcion"), fecha_por_concretar: porConcretar, precio_voluntad: marcado(f, "precio_voluntad"),
     enlace_texto: opcional(f, "enlace_texto"), enlace_url: enlaceUrl,
     lista_espera: marcado(f, "lista_espera"), recordatorio: marcado(f, "recordatorio"), publicada: marcado(f, "publicada"),
     ...(imagen !== undefined ? { imagen_url: imagen } : {}),
@@ -165,7 +165,7 @@ export async function escribirInscritas(_: Estado, f: FormData): Promise<Estado>
   if (!asunto || !mensaje) return { error: "Escribe el asunto y el mensaje." };
   const estados = para === "espera" ? ["espera"] : para === "todas" ? ["confirmada", "espera"] : ["confirmada"];
   const [{ data: a }, { data: lista }] = await Promise.all([
-    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota, fecha_por_concretar").eq("id", actividad).single<ActividadEmail>(),
+    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, precio_voluntad, nota, fecha_por_concretar").eq("id", actividad).single<ActividadEmail>(),
     sb.from("inscripciones").select("nombre, email").eq("actividad_id", actividad).in("estado", estados),
   ]);
   if (!a || !lista?.length) return { error: "No hay nadie a quien escribir con ese filtro." };
@@ -195,7 +195,7 @@ export async function enviarAgenda(_: Estado, f: FormData): Promise<Estado> {
   const mes = mesActual();
   const [{ data: libro }, { data: acts }] = await Promise.all([
     sb.from("libros").select("titulo, autora").eq("mes", mes).maybeSingle(),
-    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota, fecha_por_concretar").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
+    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, precio_voluntad, nota, fecha_por_concretar").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
   ]);
   const datos = { mesTexto: mesAnio(mes + "T12:00:00Z").split(" ")[0].toLowerCase(), mensaje, libro, actividades: (acts ?? []) as ActividadEmail[] };
   if (prueba) {

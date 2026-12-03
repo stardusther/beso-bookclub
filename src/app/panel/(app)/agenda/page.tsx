@@ -9,7 +9,7 @@ export default async function Agenda() {
     sb.from("miembros").select("*", { count: "exact", head: true }).eq("quiere_agenda", true),
     sb.from("miembros").select("*", { count: "exact", head: true }),
     sb.from("libros").select("titulo, autora").eq("mes", mesActual()).maybeSingle(),
-    sb.from("actividades").select("id, titulo, inicio, precio, fecha_por_concretar").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
+    sb.from("actividades").select("id, titulo, inicio, precio, precio_voluntad, fecha_por_concretar").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
   ]);
   const mes = mesAnio(mesActual() + "T12:00:00Z").split(" ")[0].toLowerCase();
 
@@ -28,7 +28,7 @@ export default async function Agenda() {
                 <p><b>📖 Libro del mes:</b> {libro ? `«${libro.titulo}», de ${libro.autora}` : <span className="muted">aún no está puesto</span>}</p>
                 <p><b>📅 Próximas actividades</b></p>
                 <ul style={{ paddingLeft: 18, margin: 0 }}>
-                  {acts?.length ? acts.map((a) => <li key={a.id}>{a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · {a.titulo}{Number(a.precio) > 0 ? ` · ${Number(a.precio)} €` : ""}</li>)
+                  {acts?.length ? acts.map((a) => <li key={a.id}>{a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · {a.titulo}{a.precio_voluntad ? " · la voluntad" : Number(a.precio) > 0 ? ` · ${Number(a.precio)} €` : ""}</li>)
                     : <li className="muted">No hay actividades próximas</li>}
                 </ul>
               </div>

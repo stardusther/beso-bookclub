@@ -15,7 +15,8 @@ const FILTROS: { id: "todas" | TipoActividad; texto: string }[] = [
 
 const plural = (n: number) => (n === 1 ? "plaza" : "plazas");
 
-export function Precio({ precio }: { precio: number }) {
+export function Precio({ precio, voluntad = false }: { precio: number; voluntad?: boolean }) {
+  if (voluntad) return <span className="precio">La voluntad</span>;
   return precio > 0 ? <span className="precio">{precio} €</span> : <span className="precio gratis">Gratis</span>;
 }
 
@@ -55,7 +56,7 @@ export function Actividades({ actividades }: { actividades: ActividadPublica[] }
                   ? <div className="fecha sin"><span className="d">¿?</span><span className="m">Fecha</span></div>
                   : <div className="fecha"><span className="d">{diaNum(a.inicio)}</span><span className="m">{mesCorto(a.inicio)}</span></div>}
                 <div>
-                  <span className="tipo">{a.etiqueta || ""}</span> <Precio precio={a.precio} />
+                  <span className="tipo">{a.etiqueta || ""}</span> <Precio precio={a.precio} voluntad={a.precio_voluntad} />
                   <h4>{a.titulo}</h4>
                 </div>
               </div>
@@ -143,7 +144,7 @@ export function Inscripcion({ actividad: a, cerrar }: { actividad: ActividadPubl
             <div className="resumen">
               {cuando(a, true)}<br />{a.lugar}<br />
               {espera ? "Está completo: te avisamos si se libera una plaza." : <>Quedan <b style={{ color: "var(--rojo)" }}>{libres} {plural(libres)}</b></>}
-              <br />Precio: <b>{a.precio > 0 ? `${a.precio} € · se paga allí, en efectivo o Bizum` : "gratis"}</b>
+              <br />Precio: <b>{a.precio_voluntad ? "la voluntad · lleva algo de efectivo" : a.precio > 0 ? `${a.precio} € · se paga allí, en efectivo o Bizum` : "gratis"}</b>
             </div>
             <form action={accion}>
               <input type="hidden" name="actividad" value={a.id} />

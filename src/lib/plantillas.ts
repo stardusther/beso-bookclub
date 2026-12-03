@@ -21,11 +21,11 @@ const boton = (texto: string, href: string, secundario = false) =>
     secundario ? "color:#D23A2C;border:2px solid #D23A2C" : "background:#D23A2C;color:#fff"
   }">${texto}</a>`;
 
-export type ActividadEmail = { id: string; titulo: string; inicio: string; fin: string | null; lugar: string; precio: number; nota: string | null; fecha_por_concretar?: boolean };
+export type ActividadEmail = { id: string; titulo: string; inicio: string; fin: string | null; lugar: string; precio: number; precio_voluntad?: boolean; nota: string | null; fecha_por_concretar?: boolean };
 
 const ficha = (a: ActividadEmail) => `<div style="background:#FBF4EA;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:15px;line-height:1.5">
 <b>${esc(a.titulo)}</b><br>${cuando(a)}${a.fecha_por_concretar ? " (te avisamos en cuanto la haya)" : ""}<br>${esc(a.lugar)}
-${a.precio > 0 ? `<br>Precio: <b>${a.precio} €</b> · se paga allí, en efectivo o Bizum` : ""}${a.nota ? `<br><i>${esc(a.nota)}</i>` : ""}</div>`;
+${a.precio_voluntad ? "<br>Precio: <b>la voluntad</b> · lleva algo de efectivo" : a.precio > 0 ? `<br>Precio: <b>${a.precio} €</b> · se paga allí, en efectivo o Bizum` : ""}${a.nota ? `<br><i>${esc(a.nota)}</i>` : ""}</div>`;
 
 const calendario = (a: ActividadEmail) =>
   a.fecha_por_concretar ? "" : boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`));
@@ -86,7 +86,7 @@ export type AgendaDatos = {
 
 export function emailAgenda(nombre: string, d: AgendaDatos, tokenBaja: string) {
   const acts = d.actividades.length
-    ? d.actividades.map((a) => `<li style="margin-bottom:8px">${a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · <b>${esc(a.titulo)}</b>${a.precio > 0 ? ` · ${a.precio} €` : ""} · <a href="${url("/#actividades")}" style="color:#D23A2C">Apúntate</a></li>`).join("")
+    ? d.actividades.map((a) => `<li style="margin-bottom:8px">${a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · <b>${esc(a.titulo)}</b>${a.precio_voluntad ? " · la voluntad" : a.precio > 0 ? ` · ${a.precio} €` : ""} · <a href="${url("/#actividades")}" style="color:#D23A2C">Apúntate</a></li>`).join("")
     : "<li>Pronto anunciaremos nuevas actividades.</li>";
   return {
     asunto: `💋 La agenda BESO de ${d.mesTexto}`,

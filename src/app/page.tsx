@@ -145,11 +145,11 @@ export default async function Portada() {
             <div className="groovy" style={{ fontSize: 36, color: "var(--rosa)" }}>BESO bookclub</div>
             <div>Club de lectura en Granada</div>
           </div>
-          <div style={{ display: "grid", gap: 4, textAlign: "right" }}>
+          <div className="pie-enlaces">
             <a href="https://www.instagram.com/besobookclub/" target="_blank" rel="noopener noreferrer">Instagram @besobookclub</a>
             <a href="#unete">Únete al club</a>
-            <a href="/privacidad" style={{ opacity: 0.6, fontSize: 13, marginTop: 8 }}>Privacidad</a>
-            <a href="/panel" style={{ opacity: 0.6, fontSize: 13 }}>Acceso organizadoras</a>
+            <a href="/privacidad" className="pie-sec" style={{ marginTop: 8 }}>Privacidad</a>
+            <a href="/panel" className="pie-sec">Acceso organizadoras</a>
           </div>
         </div>
       </footer>

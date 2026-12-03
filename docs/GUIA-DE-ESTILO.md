@@ -83,7 +83,7 @@ El diseño está pensado para **1080px de ancho de contenido** (`.wrap`) y funci
 | Pantalla grande (≥ 1600px) y ultrawide | Todo se amplía en proporción con `zoom` (1,15 → 1,75) para que no quede una tira pequeña en el centro. Los adornos se colocan respecto al contenido, no a los bordes de la pantalla. |
 | Panel en el móvil | El menú lateral pasa a ser una barra abajo, con textos cortos y desplazable de lado. |
 
-Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 820, 1280, 1920 y 3440 px**. No debe haber scroll horizontal.
+Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 440 (iPhone Pro Max), 820, 1280, 1920 y 3440 px**. No debe haber scroll horizontal.
 
 ## 7. Emails
 

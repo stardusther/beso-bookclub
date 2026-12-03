@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BESO bookclub · web
 
-## Getting Started
+Web del club de lectura BESO (Granada): libro del mes con ritmo de lectura, actividades con aforo y lista de espera, unirse al club, agenda por email y un panel para las organizadoras.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) · Supabase (Postgres + RLS, Auth por enlace mágico, Storage) · Brevo (emails) · Vercel (hosting + cron).
+
+## Desarrollo local
+
+Requisitos: Node 20+, pnpm y Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm db:start        # Supabase local en Docker (API :54321, Studio :54323, Mailpit :54324)
+pnpm db:reset        # aplica migraciones + datos de ejemplo (supabase/seed.sql)
+pnpm dev             # http://localhost:3000
+pnpm test            # tests (ritmo de lectura, fechas)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- `.env.local` ya apunta al Supabase local. Sin `BREVO_API_KEY`, los emails se ven en Mailpit: <http://127.0.0.1:54324>.
+- Panel: <http://localhost:3000/panel>, entra con `organizadora@besobookclub.test` y abre el enlace en Mailpit.
+- Recordatorios: `curl -H "authorization: Bearer local-cron-secret" localhost:3000/api/cron/recordatorios`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Cómo está organizado
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+supabase/migrations/   esquema, RLS y funciones (la lógica de plazas vive aquí)
+supabase/seed.sql      datos de ejemplo solo para local
+supabase/templates/    email del enlace para entrar al panel
+src/app/               web pública (/, /cancelar, /baja, /privacidad, /api/calendario)
+src/app/panel/         panel (entrar, auth) y (app)/ con todas sus secciones y acciones
+src/app/api/cron/      recordatorio del día antes (vercel.json lo lanza a diario)
+src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plantillas, clientes Supabase
+```
 
-## Learn More
+### Decisiones importantes
 
-To learn more about Next.js, take a look at the following resources:
+- **Aforo sin carreras:** apuntarse pasa por la función `inscribirse()` de Postgres, que bloquea la fila de la actividad. Con 20 peticiones simultáneas a 15 plazas entran 15 y 5 van a lista de espera.
+- **Lista de espera automática:** `cancelar_inscripcion()` y `promover_espera()` pasan a confirmada a la primera en espera cuando se libera hueco (al cancelar, al quitar a alguien en el panel o al subir el aforo) y se le manda un email.
+- **Datos personales:** la web pública no puede leer inscripciones ni miembros (RLS). Solo ve `actividades_publicas` (con contadores) y llama a funciones concretas. El panel usa la sesión de la organizadora y RLS (`es_organizadora()`). La clave secreta solo se usa en el servidor para emails y cron.
+- **Organizadoras:** quién entra al panel se decide por email en la tabla `organizadoras` y se gestiona desde el propio panel.
+- **Horas:** se guardan en UTC y se muestran y editan siempre en `Europe/Madrid`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Publicar (primera vez)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. **Supabase** (plan gratuito, región `eu-west`): crear el proyecto y luego:
+   ```bash
+   npx supabase link --project-ref <ref>
+   npx supabase db push            # aplica las migraciones (NO el seed)
+   ```
+   Insertar la primera organizadora (SQL editor): `insert into organizadoras (email, nombre) values ('...', '...');`
+   En *Authentication → URL configuration* poner Site URL `https://besobookclub.es` y añadir `https://besobookclub.es/**` a Redirect URLs.
+   En *Authentication → Emails*, pegar `supabase/templates/enlace.html` como plantilla de *Magic link* y configurar el SMTP de Brevo (para que el enlace de entrar no use el SMTP de pruebas de Supabase, limitado a pocos emails por hora).
+2. **Brevo:** crear una cuenta, verificar el dominio (registros DNS que indica Brevo: SPF, DKIM y DMARC), crear una API key y obtener las credenciales SMTP.
+3. **Vercel:** importar el repo con las variables de `.env.example`. `CRON_SECRET` es una cadena aleatoria larga (`openssl rand -hex 32`).
+4. **Dominio:** apuntarlo a Vercel y usarlo en `NEXT_PUBLIC_SITE_URL`.
 
-## Deploy on Vercel
+## Cambios de esquema
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx supabase migration new nombre_del_cambio   # escribir el SQL
+pnpm db:reset                                  # probar en local
+npx supabase db push                           # aplicar en producción
+```

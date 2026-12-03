@@ -1,0 +1,75 @@
+export type TipoActividad = "lectura" | "especial" | "taller";
+export type EstadoInscripcion = "confirmada" | "espera" | "cancelada";
+
+export type ActividadPublica = {
+  id: string;
+  titulo: string;
+  tipo: TipoActividad;
+  etiqueta: string | null;
+  inicio: string;
+  fin: string | null;
+  lugar: string;
+  lugar_url: string | null;
+  nota: string | null;
+  aforo: number;
+  precio: number;
+  lista_espera: boolean;
+  imagen_url: string | null;
+  ocupadas: number;
+  en_espera: number;
+};
+
+export type Actividad = Omit<ActividadPublica, "ocupadas" | "en_espera"> & {
+  recordatorio: boolean;
+  recordatorio_enviado_at: string | null;
+  publicada: boolean;
+  created_at: string;
+};
+
+export type Tienda = { nombre: string; nota?: string; url?: string };
+
+export type Libro = {
+  id: string;
+  mes: string;
+  titulo: string;
+  autora: string;
+  sinopsis: string | null;
+  etiquetas: string[];
+  paginas: number;
+  portada_url: string | null;
+  donde_comprar: Tienda[];
+  enlace_comentarios: string | null;
+  actividad_final_id: string | null;
+};
+
+export type Magazine = { id: string; numero: number; titulo: string; enlace: string; portada_url: string | null };
+
+export type Inscripcion = {
+  id: string;
+  actividad_id: string;
+  nombre: string;
+  email: string;
+  estado: EstadoInscripcion;
+  token: string;
+  created_at: string;
+};
+
+export type Miembro = {
+  id: string;
+  nombre: string;
+  email: string;
+  instagram: string;
+  quiere_agenda: boolean;
+  anadida_grupo: boolean;
+  token: string;
+  created_at: string;
+};
+
+export const NOMBRE_TIPO: Record<TipoActividad, string> = {
+  lectura: "Club de lectura",
+  especial: "Especial",
+  taller: "Taller",
+};
+
+export const mapsUrl = (a: { lugar: string; lugar_url: string | null }) =>
+  a.lugar_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lugar + ", Granada")}`;

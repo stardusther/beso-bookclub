@@ -1,0 +1,34 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { supabaseSistema } from "@/lib/supabase/server";
+import { enviarVarios } from "@/lib/email";
+import { localDesdeIso } from "@/lib/fechas";
+import { emailRecordatorio, type ActividadEmail } from "@/lib/plantillas";
+
+/**
+ * Se ejecuta una vez al día (vercel.json). Manda el recordatorio a las confirmadas
+ * de las actividades de mañana (o de hoy, si se crearon tarde y aún no se avisó).
+ * También mantiene despierta la base de datos del plan gratuito.
+ */
+export async function GET(req: NextRequest) {
+  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+    return new NextResponse("No autorizada", { status: 401 });
+  }
+  const sb = supabaseSistema();
+  const ahora = new Date();
+  const manana = localDesdeIso(new Date(ahora.getTime() + 864e5).toISOString()).fecha;
+  const { data: acts, error } = await sb.from("actividades")
+    .select("id, titulo, inicio, fin, lugar, precio, nota")
+    .eq("recordatorio", true).eq("publicada", true).is("recordatorio_enviado_at", null)
+    .gt("inicio", ahora.toISOString()).lt("inicio", new Date(ahora.getTime() + 2 * 864e5).toISOString());
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  const resumen: Record<string, number> = {};
+  for (const a of (acts ?? []) as ActividadEmail[]) {
+    if (localDesdeIso(a.inicio).fecha > manana) continue; // pasado mañana: mañana le toca
+    // Se marca antes de enviar: si algo falla a medias, mejor no mandar dos veces.
+    await sb.from("actividades").update({ recordatorio_enviado_at: ahora.toISOString() }).eq("id", a.id);
+    const { data: lista } = await sb.from("inscripciones").select("nombre, email, token").eq("actividad_id", a.id).eq("estado", "confirmada");
+    resumen[a.titulo] = await enviarVarios((lista ?? []).map((i) => ({ para: { email: i.email, nombre: i.nombre }, ...emailRecordatorio(i.nombre, a, i.token) })));
+  }
+  return NextResponse.json({ ok: true, enviados: resumen });
+}

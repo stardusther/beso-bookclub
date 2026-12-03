@@ -1,0 +1,95 @@
+import { fechaLarga, rangoHoras } from "./fechas";
+import { url } from "./email";
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Marco común de todos los emails (estilos en línea: los clientes de correo no leen CSS externo). */
+export function marco(titulo: string, cuerpo: string, pie = "") {
+  return `<!doctype html><html lang="es"><body style="margin:0;background:#FBF4EA;font-family:Helvetica,Arial,sans-serif;color:#3B1D1B">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:16px;overflow:hidden">
+<tr><td style="background:#EBAAAC;padding:22px 24px;font-size:28px;font-weight:bold;color:#D23A2C;letter-spacing:1px">BESO <span style="font-size:13px;color:#3B1D1B;letter-spacing:3px">BOOKCLUB</span></td></tr>
+<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:22px;color:#D23A2C">${titulo}</h1>${cuerpo}</td></tr>
+<tr><td style="padding:14px 24px 22px;font-size:12px;color:#7a4a46;border-top:1px solid #f1e3de">${pie}BESO bookclub · Club de lectura en Granada · <a href="https://www.instagram.com/besobookclub/" style="color:#7a4a46">@besobookclub</a></td></tr>
+</table></td></tr></table></body></html>`;
+}
+
+const boton = (texto: string, href: string, secundario = false) =>
+  `<a href="${href}" style="display:inline-block;margin:6px 6px 0 0;padding:11px 18px;border-radius:999px;text-decoration:none;font-weight:bold;font-size:14px;${
+    secundario ? "color:#D23A2C;border:2px solid #D23A2C" : "background:#D23A2C;color:#fff"
+  }">${texto}</a>`;
+
+export type ActividadEmail = { id: string; titulo: string; inicio: string; fin: string | null; lugar: string; precio: number; nota: string | null };
+
+const ficha = (a: ActividadEmail) => `<div style="background:#FBF4EA;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:15px;line-height:1.5">
+<b>${esc(a.titulo)}</b><br>${fechaLarga(a.inicio)} · ${rangoHoras(a.inicio, a.fin)}<br>${esc(a.lugar)}
+${a.precio > 0 ? `<br>Precio: <b>${a.precio} €</b> · se paga allí, en efectivo o Bizum` : ""}${a.nota ? `<br><i>${esc(a.nota)}</i>` : ""}</div>`;
+
+const cancelar = (token: string) =>
+  `<p style="font-size:13px;color:#7a4a46;margin-top:18px">¿No puedes venir? <a href="${url(`/cancelar/${token}`)}" style="color:#D23A2C">Libera tu plaza</a> para que otra persona pueda ir.</p>`;
+
+export function emailConfirmada(nombre: string, a: ActividadEmail, token: string) {
+  return {
+    asunto: `💋 Plaza reservada: ${a.titulo}`,
+    html: marco(`¡Nos vemos allí, ${esc(nombre)}!`,
+      `<p>Tu plaza está reservada.</p>${ficha(a)}${boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`))}${cancelar(token)}`),
+  };
+}
+
+export function emailEspera(nombre: string, a: ActividadEmail, token: string) {
+  return {
+    asunto: `Estás en la lista de espera: ${a.titulo}`,
+    html: marco(`Estás en la lista, ${esc(nombre)}`,
+      `<p>Ahora mismo está completo. Si alguien libera su plaza, te la damos por orden de llegada y te avisamos por email.</p>${ficha(a)}${cancelar(token)}`),
+  };
+}
+
+export function emailPromovida(nombre: string, a: ActividadEmail, token: string) {
+  return {
+    asunto: `🎉 ¡Se ha liberado una plaza para ti! ${a.titulo}`,
+    html: marco(`¡Tienes plaza, ${esc(nombre)}!`,
+      `<p>Se ha liberado una plaza y era tuya: ya tienes tu plaza confirmada.</p>${ficha(a)}${boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`))}${cancelar(token)}`),
+  };
+}
+
+export function emailRecordatorio(nombre: string, a: ActividadEmail, token: string) {
+  return {
+    asunto: `Mañana: ${a.titulo}`,
+    html: marco(`¡Mañana nos vemos, ${esc(nombre)}!`, `<p>Te recordamos tu plaza:</p>${ficha(a)}${cancelar(token)}`),
+  };
+}
+
+export function emailMensaje(nombre: string, asunto: string, mensaje: string, a: ActividadEmail) {
+  const cuerpo = esc(mensaje).replace(/\n/g, "<br>");
+  return { asunto, html: marco(`Hola, ${esc(nombre)}`, `<p style="line-height:1.6">${cuerpo}</p>${ficha(a)}`) };
+}
+
+export function emailBienvenida(nombre: string) {
+  return {
+    asunto: "💋 ¡Ya eres de BESO!",
+    html: marco(`¡Ya eres de BESO, ${esc(nombre)}!`,
+      `<p>Te escribiremos por Instagram para añadirte a los grupos donde comentamos el libro cada domingo.</p>${boton("Ver el libro del mes", url("/#libro"))}`),
+  };
+}
+
+export type AgendaDatos = {
+  mesTexto: string;
+  mensaje: string;
+  libro: { titulo: string; autora: string } | null;
+  actividades: ActividadEmail[];
+};
+
+export function emailAgenda(nombre: string, d: AgendaDatos, tokenBaja: string) {
+  const acts = d.actividades.length
+    ? d.actividades.map((a) => `<li style="margin-bottom:8px">${fechaLarga(a.inicio)} · <b>${esc(a.titulo)}</b>${a.precio > 0 ? ` · ${a.precio} €` : ""} · <a href="${url("/#actividades")}" style="color:#D23A2C">Apúntate</a></li>`).join("")
+    : "<li>Pronto anunciaremos nuevas actividades.</li>";
+  return {
+    asunto: `💋 La agenda BESO de ${d.mesTexto}`,
+    html: marco(`La agenda de ${d.mesTexto}`,
+      `${d.mensaje ? `<p style="line-height:1.6">${esc(d.mensaje).replace(/\n/g, "<br>")}</p>` : ""}
+${d.libro ? `<p>📖 <b>Libro del mes:</b> «${esc(d.libro.titulo)}», de ${esc(d.libro.autora)}</p>` : ""}
+<p>📅 <b>Próximas actividades</b></p><ul style="padding-left:18px;line-height:1.5">${acts}</ul>${boton("Ver la web", url("/"))}`,
+      `Recibes este email porque te uniste a BESO y pediste la agenda. <a href="${url(`/baja/${tokenBaja}`)}" style="color:#7a4a46">Darme de baja</a><br>`),
+  };
+}

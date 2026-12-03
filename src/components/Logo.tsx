@@ -1,0 +1,8 @@
+export function LogoLabios({ ancho = 64 }: { ancho?: number }) {
+  return (
+    <svg width={ancho} height={(ancho * 110) / 200} viewBox="0 0 200 110" aria-hidden="true">
+      <path d="M4 58 C30 30 55 8 82 10 C92 11 97 20 100 24 C103 20 108 11 118 10 C145 8 170 30 196 58 C170 82 140 104 100 104 C60 104 30 82 4 58Z" fill="#D23A2C" />
+      <text x="100" y="76" textAnchor="middle" fontFamily="var(--f-groovy)" fontSize="52" fill="#F7D9D8">BESO</text>
+    </svg>
+  );
+}

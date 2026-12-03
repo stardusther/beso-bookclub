@@ -9,8 +9,8 @@ export function marco(titulo: string, cuerpo: string, pie = "") {
   return `<!doctype html><html lang="es"><body style="margin:0;background:#FBF4EA;font-family:Helvetica,Arial,sans-serif;color:#3B1D1B">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" style="max-width:520px;background:#fff;border-radius:16px;overflow:hidden">
-<tr><td style="background:#EBAAAC;padding:22px 24px;font-size:28px;font-weight:bold;color:#D23A2C;letter-spacing:1px">BESO <span style="font-size:13px;color:#3B1D1B;letter-spacing:3px">BOOKCLUB</span></td></tr>
-<tr><td style="padding:24px"><h1 style="margin:0 0 12px;font-size:22px;color:#D23A2C">${titulo}</h1>${cuerpo}</td></tr>
+<tr><td style="background:#EBAAAC;line-height:0"><img src="${url("/email/cabecera.png")}" width="520" alt="BESO bookclub · Club de lectura · Granada" style="display:block;width:100%;max-width:520px;height:auto;border:0;color:#D23A2C;font-size:24px;font-weight:bold;line-height:1.4"></td></tr>
+<tr><td style="padding:24px;font-size:15px;line-height:1.55"><h1 style="margin:0 0 12px;font-size:22px;color:#D23A2C">${titulo}</h1>${cuerpo}</td></tr>
 <tr><td style="padding:14px 24px 22px;font-size:12px;color:#7a4a46;border-top:1px solid #f1e3de">${pie}BESO bookclub · Club de lectura en Granada · <a href="https://www.instagram.com/besobookclub/" style="color:#7a4a46">@besobookclub</a></td></tr>
 </table></td></tr></table></body></html>`;
 }

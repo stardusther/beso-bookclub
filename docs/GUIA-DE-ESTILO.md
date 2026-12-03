@@ -42,7 +42,7 @@ Todas vienen de Google Fonts y se cargan con `next/font` en `src/app/layout.tsx`
 | Variable | Fuente | Uso | Nunca |
 |---|---|---|---|
 | `--f-groovy` | **Shrikhand** | «BESO», títulos de sección («Libro del mes», «Próximas actividades»), números grandes (día de la tarjeta, KPIs del panel). | En textos largos ni en botones. |
-| `--f-script` | **Pinyon Script** | Toques manuscritos: «bookclub», la autora del libro, pies de polaroid, frases tipo «¡nunca es tarde!». | Para información importante (se lee mal en pequeño). Mínimo 20px. |
+| `--f-script` | **Pinyon Script** | Toques manuscritos: «bookclub», la autora del libro, pies de polaroid, frases tipo «¡nunca es tarde!». | Para información importante (se lee mal en pequeño). Mínimo 20px. **Nunca en MAYÚSCULAS**: «BESO» dentro de una frase en Pinyon va en Shrikhand. |
 | `--f-cond` | **Oswald** 300/500 | Antetítulos en MAYÚSCULAS con espaciado (`.cond`, `letter-spacing:.12em`): «AGENDA», «DICIEMBRE DE 2026», meses de las fechas, sellos. | En minúsculas o en párrafos. |
 | `--f-texto` | **DM Sans** | Todo lo demás: párrafos, botones, formularios y el panel. | — |
 
@@ -98,6 +98,7 @@ Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 820, 128
 
 - **Cercano y con chispa**, de tú, como si escribiera una amiga del club: «¡Nos vemos allí!», «Nunca es demasiado tarde para apuntarte a BESO».
 - **Lenguaje inclusivo.** Cuando escribimos a la gente, evitamos el femenino y el masculino genérico: «¡Ya eres de BESO!» en lugar de «Bienvenida». Si hace falta, «chic@s». Los textos que mandan las organizadoras se respetan tal cual.
+- **Sin subtítulos de relleno.** Si un título se entiende solo («Ya hemos leído»), no lleva frase debajo.
 - **Frases cortas** y lo importante primero: fecha, hora, lugar y precio.
 - Formato de fechas: «Sábado 12 de diciembre · 18:00 – 20:00», siempre en hora de Granada. Las fechas sin decidir se escriben «Fecha por concretar».
 - Precios: «5 €» (con espacio). Lo gratis se escribe «Gratis», y lo que no tiene precio fijo (propinas), «La voluntad». Recordamos siempre que se paga allí, en efectivo o Bizum.

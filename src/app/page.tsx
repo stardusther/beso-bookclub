@@ -84,7 +84,7 @@ export default async function Portada() {
           <div className="wrap">
             <div className="sec-head">
               <div><h2 className="groovy">¿Cómo funciona?</h2></div>
-              <p className="script" style={{ fontSize: 30, lineHeight: 1.1 }}>Nunca es demasiado tarde para apuntarte a BESO</p>
+              <p className="script" style={{ fontSize: 30, lineHeight: 1.1 }}>Nunca es demasiado tarde para apuntarte a <span className="groovy" style={{ fontSize: 24, letterSpacing: 1 }}>BESO</span></p>
             </div>
             <div className="pasos">
               <div className="paso"><h5>Elige una actividad</h5><p>Mira la fecha, la hora, el sitio y cuántas plazas quedan.</p></div>
@@ -99,7 +99,6 @@ export default async function Portada() {
             <div className="wrap">
               <div className="sec-head">
                 <div><span className="eyebrow cond">Nuestra estantería</span><h2 className="groovy">Ya hemos leído</h2></div>
-                <p>Todos los libros del club, mes a mes.</p>
               </div>
               <div className="estante">
                 {leidos.map((l, i) => (

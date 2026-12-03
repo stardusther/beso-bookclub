@@ -78,3 +78,24 @@ export const NOMBRE_TIPO: Record<TipoActividad, string> = {
 
 export const mapsUrl = (a: { lugar: string; lugar_url: string | null }) =>
   a.lugar_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a.lugar + ", Granada")}`;
+
+export type Candidata = {
+  id: string;
+  votacion_id: string;
+  titulo: string;
+  autora: string;
+  paginas: number;
+  portada_url: string | null;
+  orden: number;
+};
+
+export type Votacion = {
+  id: string;
+  mes: string;
+  cierra_at: string;
+  ganadora_id: string | null;
+  candidatas: Candidata[];
+};
+
+/** Votos por candidata (id → número). */
+export type Recuento = Record<string, number>;

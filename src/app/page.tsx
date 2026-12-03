@@ -3,12 +3,13 @@ import { Actividades } from "@/components/Actividades";
 import { LibroDelMes } from "@/components/LibroDelMes";
 import { LogoLabios } from "@/components/Logo";
 import { Unete } from "@/components/Unete";
+import { Votacion } from "@/components/Votacion";
 import { datosPortada } from "@/lib/datos";
 import { mesAnio } from "@/lib/fechas";
 
 export default async function Portada() {
   await connection(); // siempre datos frescos: las plazas cambian a cada momento
-  const { mes, libro, actividades, leidos, magazine } = await datosPortada();
+  const { mes, libro, actividades, leidos, magazine, votacion, resultados, votacionCerrada } = await datosPortada();
   const final = libro?.actividad_final_id ? actividades.find((a) => a.id === libro.actividad_final_id) ?? null : null;
   const nombreMes = mesAnio(mes + "T12:00:00Z").split(" ")[0].toLowerCase();
 
@@ -22,6 +23,7 @@ export default async function Portada() {
           </a>
           <ul>
             <li><a href="#libro">Libro del mes</a></li>
+            {votacion && !votacion.ganadora_id && <li><a href="#votacion">Vota el libro</a></li>}
             <li><a href="#actividades">Actividades</a></li>
             <li><a href="#como">Cómo funciona</a></li>
             {leidos.length > 0 && <li><a href="#leidos">Ya leídos</a></li>}
@@ -45,8 +47,8 @@ export default async function Portada() {
               </div>
             </div>
             <div className="collage" aria-hidden="true">
-              <div className="polaroid p1"><div className="ph" /><span>leemos</span></div>
-              <div className="polaroid p2"><div className="ph" /><span>besoquedada</span></div>
+              <div className="polaroid p1"><div className="ph" /></div>
+              <div className="polaroid p2"><div className="ph" /></div>
               <div className="polaroid p3"><div className="clip" />
                 {libro?.portada_url
                   // eslint-disable-next-line @next/next/no-img-element
@@ -68,6 +70,11 @@ export default async function Portada() {
               <LibroDelMes libro={libro} final={final} />
             </div>
           </section>
+        )}
+
+        {votacion && (
+          <Votacion votacion={votacion} resultados={resultados} cerrada={votacionCerrada}
+            nombreMes={mesAnio(votacion.mes + "T12:00:00Z").split(" ")[0].toLowerCase()} />
         )}
 
         <section id="actividades">

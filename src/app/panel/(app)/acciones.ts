@@ -245,3 +245,97 @@ export async function quitarOrganizadora(f: FormData) {
   await sb.from("organizadoras").delete().eq("email", quien);
   volver("/panel/organizadoras", "Organizadora quitada");
 }
+
+// ---------------------------------------------------------------- Votación del libro
+const esquemaVotacion = z.object({
+  mes: z.string().regex(/^\d{4}-\d{2}$/, "Elige el mes"),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige hasta qué día se puede votar"),
+  hora: z.string().regex(/^\d{2}:\d{2}$/, "Pon la hora de cierre"),
+});
+const esquemaCandidata = z.object({
+  id: z.guid().optional(),
+  titulo: z.string().trim().min(1, "A una candidata le falta el título").max(200),
+  autora: z.string().trim().min(1, "A una candidata le falta la autora o autor").max(200),
+  paginas: z.coerce.number().int().min(1, "A una candidata le faltan las páginas").max(5000),
+});
+
+export async function guardarVotacion(_: Estado, f: FormData): Promise<Estado> {
+  const { sb } = await organizadora();
+  const id = opcional(f, "id");
+  const p = esquemaVotacion.safeParse({ mes: texto(f, "mes"), fecha: texto(f, "fecha"), hora: texto(f, "hora") });
+  if (!p.success) return { error: p.error.issues[0].message };
+  const filas = f.getAll("c_titulo").map((_, i) => ({
+    id: String(f.getAll("c_id")[i] ?? "") || undefined,
+    titulo: String(f.getAll("c_titulo")[i] ?? ""),
+    autora: String(f.getAll("c_autora")[i] ?? ""),
+    paginas: String(f.getAll("c_paginas")[i] ?? ""),
+    clave: String(f.getAll("c_clave")[i] ?? ""),
+  })).filter((c) => c.titulo.trim() || c.autora.trim());
+  if (filas.length < 2) return { error: "Pon al menos 2 libros candidatos." };
+  if (filas.length > 5) return { error: "Como mucho 5 libros candidatos." };
+  const candidatas = [];
+  for (const c of filas) {
+    const r = esquemaCandidata.safeParse(c);
+    if (!r.success) return { error: r.error.issues[0].message };
+    candidatas.push({ ...r.data, clave: c.clave });
+  }
+
+  const fila = { mes: `${p.data.mes}-01`, cierra_at: isoDesdeLocal(p.data.fecha, p.data.hora) };
+  const res = id ? await sb.from("votaciones").update(fila).eq("id", id).select("id").single()
+    : await sb.from("votaciones").insert(fila).select("id").single();
+  if (res.error) {
+    if (res.error.code === "23505") return { error: "Ya hay una votación para ese mes." };
+    console.error(res.error); return { error: "No se pudo guardar. Prueba otra vez." };
+  }
+  const votacionId = res.data.id as string;
+
+  // Las candidatas que ya no están se borran (con sus votos).
+  const quedan = candidatas.flatMap((c) => (c.id ? [c.id] : []));
+  let borrar = sb.from("candidatas").delete().eq("votacion_id", votacionId);
+  if (quedan.length) borrar = borrar.not("id", "in", `(${quedan.join(",")})`);
+  await borrar;
+
+  for (const [orden, c] of candidatas.entries()) {
+    let portada: string | null | undefined;
+    try { portada = await subirImagen(sb, f, `portada_${c.clave}`, "candidatas"); } catch (e) { return { error: (e as Error).message }; }
+    const datos = { votacion_id: votacionId, titulo: c.titulo, autora: c.autora, paginas: c.paginas, orden, ...(portada !== undefined ? { portada_url: portada } : {}) };
+    const r = c.id ? await sb.from("candidatas").update(datos).eq("id", c.id) : await sb.from("candidatas").insert(datos);
+    if (r.error) { console.error(r.error); return { error: "No se pudo guardar una candidata. Prueba otra vez." }; }
+  }
+  volver(`/panel/votacion?id=${votacionId}`, id ? "Votación actualizada" : "Votación publicada en la web");
+  return null;
+}
+
+/** Anuncia la ganadora y la pone como libro de ese mes (con su portada y páginas). */
+export async function anunciarGanadora(f: FormData) {
+  const { sb } = await organizadora();
+  const candidataId = texto(f, "candidata");
+  const { data: c } = await sb.from("candidatas").select("*, votaciones!candidatas_votacion_id_fkey(id, mes)").eq("id", candidataId).single();
+  if (!c) volver("/panel/votacion", "No encontramos esa candidata");
+  const votacion = c.votaciones as { id: string; mes: string };
+  await sb.from("votaciones").update({ ganadora_id: c.id }).eq("id", votacion.id);
+  const { data: libro } = await sb.from("libros").select("id").eq("mes", votacion.mes).maybeSingle();
+  const datosLibro = { titulo: c.titulo, autora: c.autora, paginas: c.paginas, ...(c.portada_url ? { portada_url: c.portada_url } : {}) };
+  if (libro) await sb.from("libros").update(datosLibro).eq("id", libro.id);
+  else await sb.from("libros").insert({ mes: votacion.mes, ...datosLibro });
+  volver(`/panel/votacion?id=${votacion.id}`, `¡«${c.titulo}» es el libro de ${mesAnio(votacion.mes + "T12:00:00Z")}!`);
+}
+
+export async function quitarGanadora(f: FormData) {
+  const { sb } = await organizadora();
+  const id = texto(f, "id");
+  await sb.from("votaciones").update({ ganadora_id: null }).eq("id", id);
+  volver(`/panel/votacion?id=${id}`, "Ganadora quitada: la votación vuelve a estar como antes");
+}
+
+export async function borrarVotacion(f: FormData) {
+  const { sb } = await organizadora();
+  await sb.from("votaciones").delete().eq("id", texto(f, "id"));
+  volver("/panel/votacion", "Votación borrada");
+}
+
+export async function borrarVoto(f: FormData) {
+  const { sb } = await organizadora();
+  await sb.from("votos").delete().eq("id", texto(f, "voto"));
+  volver(`/panel/votacion?id=${texto(f, "votacion")}`, "Voto borrado");
+}

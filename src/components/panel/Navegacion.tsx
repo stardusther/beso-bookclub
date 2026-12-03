@@ -6,6 +6,7 @@ const SECCIONES = [
   { href: "/panel", icono: "🏠", texto: "Resumen" },
   { href: "/panel/libro", icono: "📖", texto: "Libro del mes", corto: "Libro" },
   { href: "/panel/actividades", icono: "📅", texto: "Actividades" },
+  { href: "/panel/votacion", icono: "🗳️", texto: "Votación", corto: "Votar" },
   { href: "/panel/inscritas", icono: "💋", texto: "Inscritas" },
   { href: "/panel/miembros", icono: "👯", texto: "Miembros" },
   { href: "/panel/agenda", icono: "✉️", texto: "Agenda email", corto: "Agenda" },

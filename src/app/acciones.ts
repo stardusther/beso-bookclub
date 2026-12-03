@@ -4,7 +4,7 @@ import { z } from "zod";
 import { supabasePublico, supabaseSistema } from "@/lib/supabase/server";
 import { enviarEmail } from "@/lib/email";
 import { emailBienvenida, emailConfirmada, emailEspera, type ActividadEmail } from "@/lib/plantillas";
-import type { EstadoInscripcion } from "@/lib/tipos";
+import type { EstadoInscripcion, Recuento } from "@/lib/tipos";
 
 export type ResultadoInscripcion =
   | { ok: true; estado: EstadoInscripcion; yaEstaba: boolean; nombre: string }
@@ -73,4 +73,27 @@ export async function unirseClub(_: unknown, form: FormData): Promise<ResultadoC
   }
   if (nueva) await enviarEmail({ para: { email, nombre }, ...emailBienvenida(nombre) });
   return { ok: true, nombre };
+}
+
+// ---------------------------------------------------------------- Votación del libro
+export type ResultadoVoto = { ok: true; recuento: Recuento; elegida: string } | { ok: false; error: string };
+
+const esquemaVoto = z.object({
+  candidata: z.guid({ error: "Elige un libro tocando su portada" }),
+  email: z.email("Revisa el email").max(200),
+  privacidad: z.literal("on", { error: "Tienes que aceptar la política de privacidad" }),
+  web: z.string().max(0).optional(), // trampa para bots
+});
+
+export async function votar(_: unknown, form: FormData): Promise<ResultadoVoto> {
+  const p = esquemaVoto.safeParse(Object.fromEntries(form));
+  if (!p.success) return { ok: false, error: p.error.issues[0].message };
+  const { data, error } = await supabasePublico().rpc("votar", { p_candidata: p.data.candidata, p_email: p.data.email });
+  if (error) {
+    if (error.message.includes("votacion_cerrada")) return { ok: false, error: "La votación ya se ha cerrado. ¡Gracias por querer votar!" };
+    console.error("[votar]", error);
+    return { ok: false, error: "Algo ha fallado. Prueba otra vez en un momento." };
+  }
+  const recuento = Object.fromEntries(((data ?? []) as { candidata_id: string; votos: number }[]).map((r) => [r.candidata_id, r.votos]));
+  return { ok: true, recuento, elegida: p.data.candidata };
 }

@@ -1,9 +1,9 @@
 <div style="font-family:Helvetica,Arial,sans-serif;background:#FBF4EA;padding:24px;color:#3B1D1B">
   <div style="max-width:480px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
-    <div style="background:#EBAAAC;line-height:0"><img src="https://beso-bookclub.vercel.app/email/cabecera-panel.png" width="480" alt="BESO bookclub · Panel de organizadoras" style="display:block;width:100%;height:auto;border:0;color:#D23A2C;font-size:22px;font-weight:bold;line-height:1.4"></div>
+    <div style="background:#EBAAAC;line-height:0"><img src="{{ .SiteURL }}/email/cabecera-panel.png" width="480" alt="BESO bookclub · Panel de organizadoras" style="display:block;width:100%;height:auto;border:0;color:#D23A2C;font-size:22px;font-weight:bold;line-height:1.4"></div>
     <div style="padding:24px;font-size:15px;line-height:1.55">
       <p>¡Hola! Pulsa el botón para entrar al panel de organizadoras:</p>
-      <p><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#D23A2C;color:#fff;text-decoration:none;font-weight:bold">Entrar al panel</a></p>
+      <p><a href="{{ .SiteURL }}/panel/auth/confirmar?token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:12px 20px;border-radius:999px;background:#D23A2C;color:#fff;text-decoration:none;font-weight:bold">Entrar al panel</a></p>
       <p style="font-size:13px;color:#7a4a46">El enlace caduca en una hora y solo sirve una vez. Si no lo has pedido tú, ignora este email.</p>
     </div>
   </div>

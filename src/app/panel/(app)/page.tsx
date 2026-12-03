@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { organizadora } from "@/lib/panel";
-import { fechaCorta, hora, mesActual } from "@/lib/fechas";
+import { cuando, fechaCorta, mesActual } from "@/lib/fechas";
 import type { ActividadPublica } from "@/lib/tipos";
 
 export default async function Resumen() {
@@ -12,7 +12,7 @@ export default async function Resumen() {
     sb.from("miembros").select("*", { count: "exact", head: true }).eq("anadida_grupo", false),
     sb.from("libros").select("titulo").eq("mes", mesActual()).maybeSingle(),
   ]);
-  const prox = acts?.[0];
+  const prox = acts?.find((a) => !a.fecha_por_concretar);
   const esperando = (acts ?? []).filter((a) => a.en_espera > 0);
 
   return (
@@ -32,7 +32,7 @@ export default async function Resumen() {
             <li key={a.id}><Link href={`/panel/inscritas?actividad=${a.id}`}>«{a.titulo}»: {a.en_espera} en lista de espera</Link></li>
           ))}
           {(acts ?? []).slice(0, 3).map((a) => (
-            <li key={a.id + "r"}>{fechaCorta(a.inicio)}, {hora(a.inicio)} · {a.titulo} · {a.ocupadas}/{a.aforo} plazas</li>
+            <li key={a.id + "r"}>{cuando(a, true)} · {a.titulo} · {a.ocupadas}/{a.aforo} plazas</li>
           ))}
           {libro && !nuevas && !esperando.length && !acts?.length && <li>Todo al día ✨</li>}
         </ul>

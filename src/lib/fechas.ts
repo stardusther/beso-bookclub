@@ -54,3 +54,12 @@ export function localDesdeIso(iso: string) {
 
 /** ISO de hace n días (para filtros del panel). */
 export const haceDias = (n: number) => new Date(Date.now() - n * 864e5).toISOString();
+
+/** Fecha de relleno para las actividades con «fecha por concretar»: las ordena al final. */
+export const FECHA_POR_CONCRETAR = "2099-12-31T11:00:00.000Z";
+
+/** «Sábado 12 de diciembre · 18:00 – 20:00», o «Fecha por concretar». */
+export function cuando(a: { inicio: string; fin: string | null; fecha_por_concretar?: boolean }, corta = false) {
+  if (a.fecha_por_concretar) return "Fecha por concretar";
+  return `${corta ? fechaCorta(a.inicio) : fechaLarga(a.inicio)} · ${rangoHoras(a.inicio, a.fin)}`;
+}

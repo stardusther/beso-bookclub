@@ -36,7 +36,7 @@ export default async function Actividades({ searchParams }: { searchParams: Prom
                 const libres = e.aforo - e.ocupadas;
                 return (
                   <tr key={e.id} className={pasadas ? "pasada" : ""}>
-                    <td style={{ whiteSpace: "nowrap" }}><b>{fechaCorta(e.inicio)}</b><br /><span className="muted">{hora(e.inicio)}</span></td>
+                    <td style={{ whiteSpace: "nowrap" }}>{e.fecha_por_concretar ? <b>Por concretar</b> : <><b>{fechaCorta(e.inicio)}</b><br /><span className="muted">{hora(e.inicio)}</span></>}</td>
                     <td>{e.titulo}
                       <div style={{ marginTop: 4, display: "flex", gap: 6, flexWrap: "wrap" }}>
                         {!e.publicada && <span className="pill espera">Oculta</span>}

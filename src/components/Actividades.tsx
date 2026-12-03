@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { inscribirse, type ResultadoInscripcion } from "@/app/acciones";
-import { diaNum, diaSemana, fechaCorta, mesCorto, rangoHoras } from "@/lib/fechas";
+import { cuando, diaNum, diaSemana, mesCorto, rangoHoras } from "@/lib/fechas";
 import { mapsUrl, type ActividadPublica, type TipoActividad } from "@/lib/tipos";
 
 const FILTROS: { id: "todas" | TipoActividad; texto: string }[] = [
@@ -48,18 +48,31 @@ export function Actividades({ actividades }: { actividades: ActividadPublica[] }
           return (
             <article className="ticket" key={a.id}>
               {lleno ? <div className="sello">Completo</div> : pocas ? <div className="sello ultimas">Últimas plazas</div> : null}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {a.imagen_url && <img className="cartel" src={a.imagen_url} alt="" loading="lazy" />}
               <div className="top">
-                <div className="fecha"><span className="d">{diaNum(a.inicio)}</span><span className="m">{mesCorto(a.inicio)}</span></div>
+                {a.fecha_por_concretar
+                  ? <div className="fecha sin"><span className="d">¿?</span><span className="m">Fecha</span></div>
+                  : <div className="fecha"><span className="d">{diaNum(a.inicio)}</span><span className="m">{mesCorto(a.inicio)}</span></div>}
                 <div>
                   <span className="tipo">{a.etiqueta || ""}</span> <Precio precio={a.precio} />
                   <h4>{a.titulo}</h4>
                 </div>
               </div>
               <ul className="meta">
-                <li><Icono tipo="hora" /><span>{diaSemana(a.inicio)} · {rangoHoras(a.inicio, a.fin)}</span></li>
+                <li><Icono tipo="hora" /><span>{a.fecha_por_concretar ? "Fecha por concretar: te avisamos por email" : `${diaSemana(a.inicio)} · ${rangoHoras(a.inicio, a.fin)}`}</span></li>
                 <li><Icono tipo="lugar" /><a href={mapsUrl(a)} target="_blank" rel="noopener noreferrer">{a.lugar}</a></li>
                 {a.nota && <li><Icono tipo="info" /><span>{a.nota}</span></li>}
               </ul>
+              {a.descripcion && (
+                <details className="mas">
+                  <summary>Más información</summary>
+                  <div className="desc">{a.descripcion}</div>
+                </details>
+              )}
+              {a.enlace_url && (
+                <a className="btn ghost sm enlace" href={a.enlace_url} target="_blank" rel="noopener noreferrer">{a.enlace_texto || "Más información"} ↗</a>
+              )}
               <div className="perfora" />
               <div className="bottom">
                 <div className={`aforo ${lleno ? "lleno" : ""}`}>
@@ -117,9 +130,9 @@ export function Inscripcion({ actividad: a, cerrar }: { actividad: ActividadPubl
                   ? `Nos vemos allí, ${res.nombre}. Te hemos mandado la confirmación por email.`
                   : `Gracias, ${res.nombre}. Si alguien libera su plaza, te la damos por orden de llegada y te avisamos por email.`}
             </p>
-            <div className="entrada"><b>{a.titulo}</b><br />{fechaCorta(a.inicio)} · {rangoHoras(a.inicio, a.fin)}<br />{a.lugar}</div>
+            <div className="entrada"><b>{a.titulo}</b><br />{cuando(a, true)}<br />{a.lugar}</div>
             <div className="acciones">
-              {res.estado === "confirmada" && <a className="btn" href={`/api/calendario/${a.id}`}>📅 Añadir a mi calendario</a>}
+              {res.estado === "confirmada" && !a.fecha_por_concretar && <a className="btn" href={`/api/calendario/${a.id}`}>📅 Añadir a mi calendario</a>}
               <CompartirBoton titulo={a.titulo} />
             </div>
           </div>
@@ -128,7 +141,7 @@ export function Inscripcion({ actividad: a, cerrar }: { actividad: ActividadPubl
             <span className="tipo">{espera ? "Lista de espera" : "Inscripción"}</span>
             <h3 id="m-title">{a.titulo}</h3>
             <div className="resumen">
-              {fechaCorta(a.inicio)} · {rangoHoras(a.inicio, a.fin)}<br />{a.lugar}<br />
+              {cuando(a, true)}<br />{a.lugar}<br />
               {espera ? "Está completo: te avisamos si se libera una plaza." : <>Quedan <b style={{ color: "var(--rojo)" }}>{libres} {plural(libres)}</b></>}
               <br />Precio: <b>{a.precio > 0 ? `${a.precio} € · se paga allí, en efectivo o Bizum` : "gratis"}</b>
             </div>

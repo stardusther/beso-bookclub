@@ -2,6 +2,8 @@
 
 Web del club de lectura BESO (Granada): libro del mes con ritmo de lectura, actividades con aforo y lista de espera, unirse al club, agenda por email y un panel para las organizadoras.
 
+**Guía de estilo:** [`docs/GUIA-DE-ESTILO.md`](docs/GUIA-DE-ESTILO.md), con colores, letras, componentes, emails y tono. Léela antes de cambiar el diseño.
+
 **Stack:** Next.js 16 (App Router) · Supabase (Postgres + RLS, Auth por enlace mágico, Storage) · Brevo (emails) · Vercel (hosting + cron).
 
 ## Desarrollo local

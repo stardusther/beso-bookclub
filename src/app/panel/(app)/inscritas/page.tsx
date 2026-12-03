@@ -9,7 +9,7 @@ import { SelectorActividad } from "./SelectorActividad";
 
 export default async function Inscritas({ searchParams }: { searchParams: Promise<{ actividad?: string }> }) {
   const { sb } = await organizadora();
-  const { data: acts } = await sb.from("actividades").select("id, titulo, inicio, aforo")
+  const { data: acts } = await sb.from("actividades").select("id, titulo, inicio, aforo, fecha_por_concretar")
     .gte("inicio", haceDias(30)).order("inicio");
   const sel = (await searchParams).actividad || acts?.find((a) => new Date(a.inicio) > new Date())?.id || acts?.[0]?.id;
   const act = acts?.find((a) => a.id === sel);
@@ -33,7 +33,7 @@ export default async function Inscritas({ searchParams }: { searchParams: Promis
         <div className="card vacio-estado">Aún no hay actividades. <Link href="/panel/actividades/nueva">Crea una</Link>.</div>
       ) : (
         <>
-          <SelectorActividad actual={sel!} opciones={acts.map((a) => ({ id: a.id, texto: `${fechaCorta(a.inicio)} · ${a.titulo}` }))} />
+          <SelectorActividad actual={sel!} opciones={acts.map((a) => ({ id: a.id, texto: `${(a.fecha_por_concretar ? "Por concretar" : fechaCorta(a.inicio))} · ${a.titulo}` }))} />
           <p className="muted"><b style={{ color: "var(--tinta)" }}>{confirmadas.length}/{act?.aforo}</b> plazas ocupadas{espera.length ? ` · ${espera.length} en lista de espera` : ""}</p>
           <div className="card" style={{ padding: "8px 12px" }}>
             {data?.length ? (

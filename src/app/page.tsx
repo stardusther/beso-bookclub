@@ -32,8 +32,8 @@ export default async function Portada() {
 
       <main>
         <div className="hero">
-          <span className="flor" style={{ left: "46%", top: 24 }} aria-hidden="true">✻</span>
-          <span className="flor" style={{ left: "6%", bottom: 18, fontSize: 44 }} aria-hidden="true">✻</span>
+          <span className="flor flor-1" aria-hidden="true">✻</span>
+          <span className="flor flor-2" aria-hidden="true">✻</span>
           <div className="wrap">
             <div>
               <span className="kicker cond">Apúntate a</span>

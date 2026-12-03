@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { supabasePublico } from "@/lib/supabase/server";
-import { fechaLarga, hora } from "@/lib/fechas";
+import { FECHA_POR_CONCRETAR, fechaLarga, hora } from "@/lib/fechas";
 import { cancelarPlaza } from "./accion";
 
 export const metadata = { title: "Liberar mi plaza · BESO bookclub", robots: { index: false } };
@@ -25,7 +25,7 @@ export default async function Cancelar({ params, searchParams }: { params: Promi
         ) : (
           <>
             <h1>¿Liberas tu plaza?</h1>
-            <p><b>{data.titulo}</b><br />{fechaLarga(data.inicio)} · {hora(data.inicio)}<br />{data.lugar}</p>
+            <p><b>{data.titulo}</b><br />{new Date(data.inicio).getTime() === new Date(FECHA_POR_CONCRETAR).getTime() ? "Fecha por concretar" : `${fechaLarga(data.inicio)} · ${hora(data.inicio)}`}<br />{data.lugar}</p>
             <p className="muted">{data.estado === "espera" ? "Saldrás de la lista de espera." : "Se la daremos a la primera persona de la lista de espera."}</p>
             <form action={cancelarPlaza}>
               <input type="hidden" name="token" value={token} />

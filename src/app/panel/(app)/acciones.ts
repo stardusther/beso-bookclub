@@ -8,7 +8,7 @@ import { organizadora } from "@/lib/panel";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { avisarPromovidas } from "@/lib/avisos";
 import { enviarEmail, enviarVarios } from "@/lib/email";
-import { isoDesdeLocal, mesAnio, mesActual } from "@/lib/fechas";
+import { FECHA_POR_CONCRETAR, isoDesdeLocal, mesAnio, mesActual } from "@/lib/fechas";
 import { emailAgenda, emailMensaje, type ActividadEmail } from "@/lib/plantillas";
 import type { Tienda } from "@/lib/tipos";
 
@@ -83,8 +83,8 @@ export async function guardarLibro(_: Estado, f: FormData): Promise<Estado> {
 const esquemaActividad = z.object({
   titulo: z.string().min(1, "Falta el título").max(200),
   tipo: z.enum(["lectura", "especial", "taller"]),
-  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Elige la fecha"),
-  hora_inicio: z.string().regex(/^\d{2}:\d{2}$/, "Pon la hora de inicio"),
+  fecha: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
+  hora_inicio: z.string().regex(/^(\d{2}:\d{2})?$/),
   hora_fin: z.string().regex(/^(\d{2}:\d{2})?$/),
   lugar: z.string().min(1, "¿Dónde es?").max(300),
   aforo: z.coerce.number().int().min(1, "El aforo tiene que ser al menos 1").max(10000),
@@ -101,14 +101,21 @@ export async function guardarActividad(_: Estado, f: FormData): Promise<Estado> 
   });
   if (!p.success) return { error: p.error.issues[0].message };
   const d = p.data;
-  const inicio = isoDesdeLocal(d.fecha, d.hora_inicio);
-  const fin = d.hora_fin ? isoDesdeLocal(d.fecha, d.hora_fin) : null;
+  const porConcretar = marcado(f, "fecha_por_concretar");
+  if (!porConcretar && !d.fecha) return { error: "Elige la fecha (o marca «Fecha por concretar»)" };
+  if (!porConcretar && !d.hora_inicio) return { error: "Pon la hora de inicio" };
+  const inicio = porConcretar ? FECHA_POR_CONCRETAR : isoDesdeLocal(d.fecha, d.hora_inicio);
+  const fin = !porConcretar && d.hora_fin ? isoDesdeLocal(d.fecha, d.hora_fin) : null;
   if (fin && fin <= inicio) return { error: "La hora de fin tiene que ser después de la de inicio." };
+  const enlaceUrl = opcional(f, "enlace_url");
+  if (enlaceUrl && !/^https?:\/\//.test(enlaceUrl)) return { error: "El enlace del botón tiene que empezar por https://" };
   let imagen: string | null | undefined;
   try { imagen = await subirImagen(sb, f, "imagen", "actividades"); } catch (e) { return { error: (e as Error).message }; }
   const fila = {
     titulo: d.titulo, tipo: d.tipo, etiqueta: opcional(f, "etiqueta"), inicio, fin, lugar: d.lugar,
     lugar_url: opcional(f, "lugar_url"), nota: opcional(f, "nota"), aforo: d.aforo, precio: d.precio,
+    descripcion: opcional(f, "descripcion"), fecha_por_concretar: porConcretar,
+    enlace_texto: opcional(f, "enlace_texto"), enlace_url: enlaceUrl,
     lista_espera: marcado(f, "lista_espera"), recordatorio: marcado(f, "recordatorio"), publicada: marcado(f, "publicada"),
     ...(imagen !== undefined ? { imagen_url: imagen } : {}),
   };
@@ -158,7 +165,7 @@ export async function escribirInscritas(_: Estado, f: FormData): Promise<Estado>
   if (!asunto || !mensaje) return { error: "Escribe el asunto y el mensaje." };
   const estados = para === "espera" ? ["espera"] : para === "todas" ? ["confirmada", "espera"] : ["confirmada"];
   const [{ data: a }, { data: lista }] = await Promise.all([
-    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota").eq("id", actividad).single<ActividadEmail>(),
+    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota, fecha_por_concretar").eq("id", actividad).single<ActividadEmail>(),
     sb.from("inscripciones").select("nombre, email").eq("actividad_id", actividad).in("estado", estados),
   ]);
   if (!a || !lista?.length) return { error: "No hay nadie a quien escribir con ese filtro." };
@@ -188,7 +195,7 @@ export async function enviarAgenda(_: Estado, f: FormData): Promise<Estado> {
   const mes = mesActual();
   const [{ data: libro }, { data: acts }] = await Promise.all([
     sb.from("libros").select("titulo, autora").eq("mes", mes).maybeSingle(),
-    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
+    sb.from("actividades").select("id, titulo, inicio, fin, lugar, precio, nota, fecha_por_concretar").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
   ]);
   const datos = { mesTexto: mesAnio(mes + "T12:00:00Z").split(" ")[0].toLowerCase(), mensaje, libro, actividades: (acts ?? []) as ActividadEmail[] };
   if (prueba) {

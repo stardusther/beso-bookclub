@@ -1,4 +1,4 @@
-import { fechaLarga, rangoHoras } from "./fechas";
+import { cuando, fechaLarga } from "./fechas";
 import { url } from "./email";
 
 const esc = (s: string) =>
@@ -12,7 +12,8 @@ export function marco(titulo: string, cuerpo: string, pie = "") {
 <tr><td style="background:#EBAAAC;line-height:0"><img src="${url("/email/cabecera.png")}" width="520" alt="BESO bookclub · Club de lectura · Granada" style="display:block;width:100%;max-width:520px;height:auto;border:0;color:#D23A2C;font-size:24px;font-weight:bold;line-height:1.4"></td></tr>
 <tr><td style="padding:24px;font-size:15px;line-height:1.55"><h1 style="margin:0 0 12px;font-size:22px;color:#D23A2C">${titulo}</h1>${cuerpo}</td></tr>
 <tr><td style="padding:14px 24px 22px;font-size:12px;color:#7a4a46;border-top:1px solid #f1e3de">${pie}BESO bookclub · Club de lectura en Granada · <a href="https://www.instagram.com/besobookclub/" style="color:#7a4a46">@besobookclub</a></td></tr>
-</table></td></tr></table></body></html>`;
+</table></td></tr></table>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px;line-height:1px;color:#FBF4EA">Ref. ${crypto.randomUUID()}</div></body></html>`;
 }
 
 const boton = (texto: string, href: string, secundario = false) =>
@@ -20,11 +21,14 @@ const boton = (texto: string, href: string, secundario = false) =>
     secundario ? "color:#D23A2C;border:2px solid #D23A2C" : "background:#D23A2C;color:#fff"
   }">${texto}</a>`;
 
-export type ActividadEmail = { id: string; titulo: string; inicio: string; fin: string | null; lugar: string; precio: number; nota: string | null };
+export type ActividadEmail = { id: string; titulo: string; inicio: string; fin: string | null; lugar: string; precio: number; nota: string | null; fecha_por_concretar?: boolean };
 
 const ficha = (a: ActividadEmail) => `<div style="background:#FBF4EA;border-radius:12px;padding:14px 16px;margin:14px 0;font-size:15px;line-height:1.5">
-<b>${esc(a.titulo)}</b><br>${fechaLarga(a.inicio)} · ${rangoHoras(a.inicio, a.fin)}<br>${esc(a.lugar)}
+<b>${esc(a.titulo)}</b><br>${cuando(a)}${a.fecha_por_concretar ? " (te avisamos en cuanto la haya)" : ""}<br>${esc(a.lugar)}
 ${a.precio > 0 ? `<br>Precio: <b>${a.precio} €</b> · se paga allí, en efectivo o Bizum` : ""}${a.nota ? `<br><i>${esc(a.nota)}</i>` : ""}</div>`;
+
+const calendario = (a: ActividadEmail) =>
+  a.fecha_por_concretar ? "" : boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`));
 
 const cancelar = (token: string) =>
   `<p style="font-size:13px;color:#7a4a46;margin-top:18px">¿No puedes venir? <a href="${url(`/cancelar/${token}`)}" style="color:#D23A2C">Libera tu plaza</a> para que otra persona pueda ir.</p>`;
@@ -33,7 +37,7 @@ export function emailConfirmada(nombre: string, a: ActividadEmail, token: string
   return {
     asunto: `💋 Plaza reservada: ${a.titulo}`,
     html: marco(`¡Nos vemos allí, ${esc(nombre)}!`,
-      `<p>Tu plaza está reservada.</p>${ficha(a)}${boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`))}${cancelar(token)}`),
+      `<p>Tu plaza está reservada.</p>${ficha(a)}${calendario(a)}${cancelar(token)}`),
   };
 }
 
@@ -49,7 +53,7 @@ export function emailPromovida(nombre: string, a: ActividadEmail, token: string)
   return {
     asunto: `🎉 ¡Se ha liberado una plaza para ti! ${a.titulo}`,
     html: marco(`¡Tienes plaza, ${esc(nombre)}!`,
-      `<p>Se ha liberado una plaza y era tuya: ya tienes tu plaza confirmada.</p>${ficha(a)}${boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`))}${cancelar(token)}`),
+      `<p>Se ha liberado una plaza y era tuya: ya tienes tu plaza confirmada.</p>${ficha(a)}${calendario(a)}${cancelar(token)}`),
   };
 }
 
@@ -82,7 +86,7 @@ export type AgendaDatos = {
 
 export function emailAgenda(nombre: string, d: AgendaDatos, tokenBaja: string) {
   const acts = d.actividades.length
-    ? d.actividades.map((a) => `<li style="margin-bottom:8px">${fechaLarga(a.inicio)} · <b>${esc(a.titulo)}</b>${a.precio > 0 ? ` · ${a.precio} €` : ""} · <a href="${url("/#actividades")}" style="color:#D23A2C">Apúntate</a></li>`).join("")
+    ? d.actividades.map((a) => `<li style="margin-bottom:8px">${a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · <b>${esc(a.titulo)}</b>${a.precio > 0 ? ` · ${a.precio} €` : ""} · <a href="${url("/#actividades")}" style="color:#D23A2C">Apúntate</a></li>`).join("")
     : "<li>Pronto anunciaremos nuevas actividades.</li>";
   return {
     asunto: `💋 La agenda BESO de ${d.mesTexto}`,

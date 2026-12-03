@@ -4,13 +4,13 @@ import { usePathname } from "next/navigation";
 
 const SECCIONES = [
   { href: "/panel", icono: "🏠", texto: "Resumen" },
-  { href: "/panel/libro", icono: "📖", texto: "Libro del mes" },
+  { href: "/panel/libro", icono: "📖", texto: "Libro del mes", corto: "Libro" },
   { href: "/panel/actividades", icono: "📅", texto: "Actividades" },
   { href: "/panel/inscritas", icono: "💋", texto: "Inscritas" },
   { href: "/panel/miembros", icono: "👯", texto: "Miembros" },
-  { href: "/panel/agenda", icono: "✉️", texto: "Agenda email" },
+  { href: "/panel/agenda", icono: "✉️", texto: "Agenda email", corto: "Agenda" },
   { href: "/panel/magazine", icono: "📰", texto: "Magazine" },
-  { href: "/panel/organizadoras", icono: "🔑", texto: "Organizadoras" },
+  { href: "/panel/organizadoras", icono: "🔑", texto: "Organizadoras", corto: "Acceso" },
 ];
 
 export function Navegacion() {
@@ -21,7 +21,8 @@ export function Navegacion() {
         const activa = s.href === "/panel" ? ruta === "/panel" : ruta.startsWith(s.href);
         return (
           <Link key={s.href} href={s.href} className={activa ? "on" : ""} aria-current={activa ? "page" : undefined}>
-            <span aria-hidden="true">{s.icono}</span> <span>{s.texto}</span>
+            <span aria-hidden="true">{s.icono}</span> <span className="largo">{s.texto}</span>
+            <span className="corto">{"corto" in s ? s.corto : s.texto}</span>
           </Link>
         );
       })}

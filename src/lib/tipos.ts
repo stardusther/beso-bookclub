@@ -17,6 +17,10 @@ export type ActividadPublica = {
   imagen_url: string | null;
   ocupadas: number;
   en_espera: number;
+  descripcion: string | null;
+  fecha_por_concretar: boolean;
+  enlace_texto: string | null;
+  enlace_url: string | null;
 };
 
 export type Actividad = Omit<ActividadPublica, "ocupadas" | "en_espera"> & {

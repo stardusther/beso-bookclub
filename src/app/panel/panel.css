@@ -31,7 +31,7 @@
   aside nav button.on{background:var(--rojo);color:#fff}
   aside .ver{margin-top:20px;padding:0 12px;font-size:13px}
   aside .ver a{color:var(--rosa)}
-  main{padding:28px 32px 80px;max-width:1040px}
+  main{padding:28px 32px 80px;max-width:1100px;width:100%;margin:0 auto;box-sizing:border-box}
   .titulo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
   .titulo h2{margin:0;font-size:32px;color:var(--rojo)}
   .card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 1px 0 var(--linea),0 8px 20px -16px rgba(80,20,20,.4)}
@@ -91,7 +91,7 @@
     .app{grid-template-columns:1fr}
     aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;padding:6px;z-index:30}
     aside .marca,aside .ver{display:none}
-    aside nav{grid-auto-flow:column;grid-auto-columns:1fr;overflow-x:auto}
+    aside nav{grid-auto-flow:column;grid-auto-columns:minmax(68px,1fr);overflow-x:auto}
     aside nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;text-align:center;justify-content:center}
     main{padding:20px 16px 100px}
     .kpis{grid-template-columns:1fr}
@@ -113,7 +113,7 @@ aside nav a.on{background:var(--rojo);color:#fff}
 .f .check input{accent-color:var(--rojo);width:18px;height:18px}
 .tienda-fila{display:grid;grid-template-columns:1fr 1.3fr 1.3fr auto;gap:6px;margin-bottom:6px}
 .tienda-fila input{padding:8px 10px;border:1.5px solid var(--linea);border-radius:8px;font-size:14px}
-.subir{position:relative;cursor:pointer}
+.subir{position:relative;display:block;cursor:pointer}
 .subir input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
 .subir img{max-height:180px;border-radius:6px;display:block;margin:0 auto 8px}
 .filtro-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
@@ -126,3 +126,7 @@ aside nav a.on{background:var(--rojo);color:#fff}
 .f input,.f select,.f textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .app main table{table-layout:auto}
 @media (max-width:820px){ .app{overflow-x:clip} aside nav{overflow-x:auto;scrollbar-width:none} }
+
+/* Menú: texto corto en la barra de abajo del móvil, largo en el lateral */
+aside nav .corto{display:none}
+@media (max-width:820px){ aside nav .largo{display:none} aside nav .corto{display:inline;white-space:nowrap} }

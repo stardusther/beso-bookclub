@@ -18,7 +18,7 @@ export default async function LibroPagina({ searchParams }: { searchParams: Prom
   const mesSel = (await searchParams).mes ?? mesActual().slice(0, 7);
   const [{ data: libro }, { data: acts }, { data: todos }] = await Promise.all([
     sb.from("libros").select("*").eq("mes", `${mesSel}-01`).maybeSingle<Libro>(),
-    sb.from("actividades").select("id, titulo, inicio").gte("inicio", `${mesSel}-01`).order("inicio").limit(30),
+    sb.from("actividades").select("id, titulo, inicio, fecha_por_concretar").gte("inicio", `${mesSel}-01`).order("inicio").limit(30),
     sb.from("libros").select("mes, titulo").order("mes", { ascending: false }).limit(24),
   ]);
   const conLibro = new Set((todos ?? []).map((l) => l.mes.slice(0, 7)));
@@ -37,7 +37,7 @@ export default async function LibroPagina({ searchParams }: { searchParams: Prom
         key={mesSel}
         mes={mesSel}
         libro={libro}
-        actividades={(acts ?? []).map((a) => ({ id: a.id, texto: `${fechaCorta(a.inicio)} · ${a.titulo}` }))}
+        actividades={(acts ?? []).map((a) => ({ id: a.id, texto: `${(a.fecha_por_concretar ? "Por concretar" : fechaCorta(a.inicio))} · ${a.titulo}` }))}
       />
       <p className="muted" style={{ fontSize: 13.5, marginTop: 18 }}>
         El libro sale en la web durante su mes. Al pasar al mes siguiente, se mueve solo a «Ya hemos leído».

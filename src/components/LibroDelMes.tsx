@@ -60,7 +60,7 @@ export function LibroDelMes({ libro, final }: { libro: Libro; final: ActividadPu
         {final && new Date(final.inicio) > new Date() && (
           <div className="final-enlazada">
             <span className="tipo">Opcional · este mes sí</span>
-            <div><b>Comentamos el final en persona</b> · {fechaCorta(final.inicio)}, {hora(final.inicio)} · {final.lugar}</div>
+            <div><b>Comentamos el final en persona</b> · {final.fecha_por_concretar ? "fecha por concretar" : `${fechaCorta(final.inicio)}, ${hora(final.inicio)}`} · {final.lugar}</div>
             <Inscribirse actividad={final} texto="Apúntate" />
           </div>
         )}

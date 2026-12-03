@@ -1,4 +1,5 @@
 "use client";
+import { Info } from "@/components/panel/Info";
 import { useState } from "react";
 import { Formulario, Guardar } from "@/components/panel/Formulario";
 import { ImagenInput } from "@/components/panel/ImagenInput";
@@ -21,9 +22,8 @@ export function LibroForm({ mes, libro, actividades }: { mes: string; libro: Lib
           <div className="form">
             <div className="f full"><label htmlFor="titulo">Título</label><input id="titulo" name="titulo" defaultValue={libro?.titulo} required /></div>
             <div className="f"><label htmlFor="autora">Autora / autor</label><input id="autora" name="autora" defaultValue={libro?.autora} required /></div>
-            <div className="f"><label htmlFor="paginas">Páginas</label>
-              <input id="paginas" name="paginas" type="number" min={1} value={paginas || ""} onChange={(e) => setPaginas(Number(e.target.value))} required />
-              <span className="ayuda">Con esto se calcula el ritmo de lectura</span></div>
+            <div className="f"><label htmlFor="paginas">Páginas <Info texto="Con las páginas se calcula solo el ritmo de lectura: se reparten entre los domingos del mes." /></label>
+              <input id="paginas" name="paginas" type="number" min={1} value={paginas || ""} onChange={(e) => setPaginas(Number(e.target.value))} required /></div>
             <div className="f full"><label htmlFor="sinopsis">Sinopsis</label><textarea id="sinopsis" name="sinopsis" rows={4} defaultValue={libro?.sinopsis ?? ""} /></div>
             <div className="f full"><label htmlFor="etiquetas">Etiquetas</label><input id="etiquetas" name="etiquetas" defaultValue={libro?.etiquetas.join(", ")} placeholder="Romance, Con la autora" /><span className="ayuda">Separadas por comas</span></div>
             <div className="f full">

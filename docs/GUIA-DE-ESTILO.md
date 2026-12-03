@@ -67,6 +67,7 @@ Tamaños: los títulos usan `clamp()` para adaptarse (por ejemplo `.sec-head h2`
 | **Pasos «Cómo funciona»** | Notas de papel ligeramente giradas (±1,5°). En el móvil, rectas. |
 | **Pastillas** (`.pill`) | Estados pequeños: Gratis (verde), precio, quedan plazas, completo. |
 | **Formularios** | Campos con borde `1.5px` y esquinas de 10–12px. Al enfocarlos, el borde pasa a rojo. Siempre con `<label>`. |
+| **Ayuda ⓘ** (`Info`) | Las explicaciones de los campos del panel van en un ⓘ junto a la etiqueta, que se abre al pasar el ratón, tocarlo o enfocarlo. Así no descuadran los campos que van en la misma fila. |
 | **Subir foto** (`.subir`) | Caja de borde discontinuo rosa. Se pulsa o se arrastra una foto, y se reduce en el navegador a 1200px. |
 
 Iconos: trazos finos en SVG (`stroke-width:2`) y en rojo. Emojis solo como guiño (💋 📅 📖), nunca como única información.

@@ -40,9 +40,15 @@ src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plan
 - **Organizadoras:** quién entra al panel se decide por email en la tabla `organizadoras` y se gestiona desde el propio panel.
 - **Horas:** se guardan en UTC y se muestran y editan siempre en `Europe/Madrid`.
 
+## Producción
+
+- Web: https://beso-bookclub.vercel.app (Vercel, región `cdg1` París). Cada push a `main` se publica solo.
+- Base de datos: Supabase, proyecto `beso-bookclub` en `eu-west-3` (París). Contraseña en el Llavero: «Supabase BESO bookclub (base de datos)».
+- Para cambiar la config de auth de producción, no uses `supabase config push` con el `config.jsonc` local (tiene valores de desarrollo). Usa un config mínimo con `--workdir` y revísalo antes con `supabase config diff`.
+
 ## Publicar (primera vez)
 
-1. **Supabase** (plan gratuito, región `eu-west`): crear el proyecto y luego:
+1. **Supabase** (plan gratuito, región `eu-west-3`, París): crear el proyecto y luego:
    ```bash
    npx supabase link --project-ref <ref>
    npx supabase db push            # aplica las migraciones (NO el seed)

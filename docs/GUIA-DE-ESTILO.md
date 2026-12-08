@@ -98,6 +98,7 @@ Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 440 (iPh
 - Cada email lleva al final un texto oculto único (`Ref. …`). Si no, Gmail esconde el contenido repetido tras unos «•••».
 - Botones de email: píldora roja con texto blanco en negrita.
 - Si alguien se apunta a una actividad o se une al club con un correo que ya estaba, la pantalla dice lo mismo que a alguien nuevo (así no se puede averiguar quién está). A su correo le llega, con su nombre, su confirmación de nuevo o «Ya formabas parte de BESO».
+- La agenda y el aviso de la revista se mandan una sola vez (al mes y por número). Una vez enviados, el botón desaparece y queda un aviso verde (`aviso-enviada`) con cuándo, a cuántas y quién lo envió. El botón de prueba sigue.
 - Cuando la votación se cierra sola, las organizadoras reciben un email sin pie de baja: «La votación se ha cerrado» (con la ganadora y sus votos) o «La votación se ha cerrado sin ganadora» (empate o ningún voto), con el botón «Abrir la votación en el panel».
 - El aviso de número nuevo de la revista lleva la portada (240px de ancho, enlazada al lector) y el botón «Leer la revista». Se manda a quien marcó «Quiero recibir por email la agenda y la revista».
 

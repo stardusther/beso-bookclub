@@ -204,7 +204,14 @@ export async function enviarAgenda(_: Estado, f: FormData): Promise<Estado> {
   }
   const { data: miembros } = await sb.from("miembros").select("nombre, email, token").eq("quiere_agenda", true);
   if (!miembros?.length) return { error: "Todavía no hay miembros que hayan pedido la agenda." };
+
+  // Una agenda por mes: se apunta antes de enviar. Si ya estaba apuntada (otro clic u otra
+  // organizadora a la vez), la clave primaria lo impide y no se manda repetida.
+  const { error: yaEnviada } = await sb.from("agendas_enviadas").insert({ mes, enviada_por: email });
+  if (yaEnviada) return { error: yaEnviada.code === "23505" ? "La agenda de este mes ya se ha enviado." : "No se pudo enviar. Prueba otra vez." };
+
   const n = await enviarVarios(miembros.map((m) => ({ para: { email: m.email, nombre: m.nombre }, ...emailAgenda(m.nombre, datos, m.token) })));
+  await sb.from("agendas_enviadas").update({ destinatarias: n }).eq("mes", mes);
   volver("/panel/agenda", `Agenda enviada a ${n} de ${miembros.length} miembros`);
   return null;
 }

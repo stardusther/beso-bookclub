@@ -89,11 +89,7 @@
 
   @media (max-width:820px){
     .app{grid-template-columns:1fr}
-    aside{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;padding:6px;z-index:30}
-    aside .marca,aside .ver{display:none}
-    aside nav{grid-auto-flow:column;grid-auto-columns:minmax(68px,1fr);overflow-x:auto}
-    aside nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;text-align:center;justify-content:center}
-    main{padding:20px 16px 100px}
+    main{padding:20px 16px 40px}
     .kpis{grid-template-columns:1fr}
     .form,.dos{grid-template-columns:1fr}
     .ocultar-movil{display:none}
@@ -118,18 +114,32 @@ aside nav a.on{background:var(--rojo);color:#fff}
 .subir img{max-height:180px;border-radius:6px;display:block;margin:0 auto 8px}
 .filtro-barra{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
 .pasada td{opacity:.6}
-@media (max-width:820px){ .tienda-fila{grid-template-columns:1fr 1fr} aside nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;text-align:center;justify-content:center} }
+@media (max-width:820px){ .tienda-fila{grid-template-columns:1fr 1fr} }
 .drawer-dialogo{border:0;margin:0 0 0 auto;height:100vh;max-height:100vh;width:min(520px,100%);background:var(--crema);padding:24px;overflow:auto}
 .drawer-dialogo::backdrop{background:rgba(59,29,27,.45)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .f{min-width:0}
 .f input,.f select,.f textarea{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .app main table{table-layout:auto}
-@media (max-width:820px){ .app{overflow-x:clip} aside nav{overflow-x:auto;scrollbar-width:none} }
+@media (max-width:820px){ .app{overflow-x:clip} }
 
-/* Menú: texto corto en la barra de abajo del móvil, largo en el lateral */
-aside nav .corto{display:none}
-@media (max-width:820px){ aside nav .largo{display:none} aside nav .corto{display:inline;white-space:nowrap} }
+/* Menú. Ordenador: columna fija a la izquierda. Móvil: barra arriba con la sección actual
+   y un botón «Menú» que despliega todas las secciones en dos columnas (sin scroll de lado). */
+aside .seccion-actual,aside .menu-btn{display:none}
+@media (max-width:820px){
+  aside{position:sticky;top:0;height:auto;padding:0;z-index:30;box-shadow:0 6px 18px -10px rgba(40,10,10,.5)}
+  aside .lateral-cab{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 16px;min-height:56px}
+  aside .lateral-cab .marca{font-size:22px;padding:0;display:flex;align-items:baseline;gap:6px}
+  aside .lateral-cab .marca small{display:inline}
+  aside .seccion-actual{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#fff}
+  aside .menu-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(245,220,216,.45);background:none;color:#f5dcd8;font-weight:600;cursor:pointer}
+  aside .menu-btn[aria-expanded=true]{background:var(--rojo);border-color:var(--rojo);color:#fff}
+  aside .menu-cuerpo{display:none;padding:4px 12px 16px;border-top:1px solid rgba(245,220,216,.15);max-height:calc(100vh - 56px);overflow-y:auto}
+  aside.abierto .menu-cuerpo{display:block}
+  aside nav{grid-template-columns:1fr 1fr;gap:4px;padding-top:8px}
+  aside nav a{min-height:44px}
+  aside .ver{margin-top:14px;padding:12px 12px 0;border-top:1px solid rgba(245,220,216,.15)}
+}
 
 /* ⓘ con explicación (componente Info) */
 .info{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin-left:4px;border-radius:50%;background:var(--rosa-claro);color:var(--rojo-osc);font:700 11px/1 var(--f-texto);font-style:italic;vertical-align:1px;cursor:help}
@@ -144,3 +154,6 @@ aside nav .corto{display:none}
 .vt-panel-cand input{padding:9px 11px;border:1.5px solid var(--linea);border-radius:10px;font-size:14.5px;width:100%;box-sizing:border-box}
 .vt-panel-cand .subir{padding:12px}
 .vt-panel-cand .subir img{max-height:120px}
+
+/* Magazine: botones de aviso por email en la tabla */
+.acciones-aviso{display:flex;gap:6px;flex-wrap:wrap}

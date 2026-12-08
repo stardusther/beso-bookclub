@@ -1,32 +1,55 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 const SECCIONES = [
-  { href: "/panel", icono: "🏠", texto: "Resumen" },
-  { href: "/panel/libro", icono: "📖", texto: "Libro del mes", corto: "Libro" },
-  { href: "/panel/actividades", icono: "📅", texto: "Actividades" },
-  { href: "/panel/votacion", icono: "🗳️", texto: "Votación", corto: "Votar" },
-  { href: "/panel/inscritas", icono: "💋", texto: "Inscritas" },
-  { href: "/panel/miembros", icono: "👯", texto: "Miembros" },
-  { href: "/panel/agenda", icono: "✉️", texto: "Agenda email", corto: "Agenda" },
-  { href: "/panel/magazine", icono: "📰", texto: "Magazine" },
-  { href: "/panel/organizadoras", icono: "🔑", texto: "Organizadoras", corto: "Acceso" },
+  { href: "/panel", texto: "Resumen" },
+  { href: "/panel/libro", texto: "Libro del mes" },
+  { href: "/panel/actividades", texto: "Actividades" },
+  { href: "/panel/votacion", texto: "Votación" },
+  { href: "/panel/inscritas", texto: "Inscritas" },
+  { href: "/panel/miembros", texto: "Miembros" },
+  { href: "/panel/agenda", texto: "Agenda email" },
+  { href: "/panel/magazine", texto: "Magazine" },
+  { href: "/panel/portada", texto: "Fotos de portada" },
+  { href: "/panel/organizadoras", texto: "Organizadoras" },
 ];
 
-export function Navegacion() {
+const activa = (ruta: string, href: string) => (href === "/panel" ? ruta === "/panel" : ruta.startsWith(href));
+
+/**
+ * Lateral del panel. En el ordenador es la columna de la izquierda. En el móvil es una barra arriba
+ * con la sección actual y un botón «Menú» que despliega todas las secciones (sin scroll de lado).
+ * `children` es lo de abajo del menú: «Ver la web pública» y «Salir».
+ */
+export function Lateral({ children }: { children: React.ReactNode }) {
   const ruta = usePathname();
+  const [abierto, setAbierto] = useState(false);
+  const actual = SECCIONES.find((s) => activa(ruta, s.href))?.texto ?? "";
+
   return (
-    <nav aria-label="Secciones del panel">
-      {SECCIONES.map((s) => {
-        const activa = s.href === "/panel" ? ruta === "/panel" : ruta.startsWith(s.href);
-        return (
-          <Link key={s.href} href={s.href} className={activa ? "on" : ""} aria-current={activa ? "page" : undefined}>
-            <span aria-hidden="true">{s.icono}</span> <span className="largo">{s.texto}</span>
-            <span className="corto">{"corto" in s ? s.corto : s.texto}</span>
-          </Link>
-        );
-      })}
-    </nav>
+    <aside className={abierto ? "abierto" : undefined}>
+      <div className="lateral-cab">
+        <div className="marca groovy">BESO<small>panel</small></div>
+        <span className="seccion-actual">{actual}</span>
+        <button type="button" className="menu-btn" aria-expanded={abierto} aria-controls="menu-panel" onClick={() => setAbierto(!abierto)}>
+          {abierto ? "Cerrar" : "Menú"}
+        </button>
+      </div>
+      <div className="menu-cuerpo" id="menu-panel">
+        <nav aria-label="Secciones del panel">
+          {SECCIONES.map((s) => {
+            const on = activa(ruta, s.href);
+            return (
+              <Link key={s.href} href={s.href} className={on ? "on" : ""} aria-current={on ? "page" : undefined} onClick={() => setAbierto(false)}>
+                {s.texto}
+              </Link>
+            );
+          })}
+        </nav>
+        {children}
+      </div>
+    </aside>
   );
 }

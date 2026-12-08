@@ -47,7 +47,19 @@ export type Libro = {
   actividad_final_id: string | null;
 };
 
-export type Magazine = { id: string; numero: number; titulo: string; enlace: string; portada_url: string | null };
+export type Magazine = {
+  id: string;
+  numero: number;
+  titulo: string;
+  enlace: string;               // de aquí se descarga el PDF (Drive, Canva…)
+  portada_url: string | null;
+  paginas: string[];            // imágenes de las páginas para leerla en la web (vacío: solo enlace)
+  aviso_enviado_at: string | null;
+  created_at: string;
+};
+
+/** Polaroids de la cabecera de la portada: 1 = izquierda, 2 = derecha. */
+export type FotoPortada = { posicion: 1 | 2; url: string | null };
 
 export type Inscripcion = {
   id: string;

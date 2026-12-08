@@ -97,3 +97,16 @@ ${d.libro ? `<p>📖 <b>Libro del mes:</b> «${esc(d.libro.titulo)}», de ${esc(
       `Recibes este email porque te uniste a BESO y pediste la agenda. <a href="${url(`/baja/${tokenBaja}`)}" style="color:#7a4a46">Darme de baja</a><br>`),
   };
 }
+
+export function emailMagazine(nombre: string, m: { numero: number; titulo: string; portada_url: string | null }, tokenBaja: string) {
+  const leer = url(`/revista/${m.numero}`);
+  return {
+    asunto: `💋 Ya está aquí BESO Magazine #${m.numero}`,
+    html: marco(`¡Nuevo número de BESO Magazine!`,
+      `<p>Hola, ${esc(nombre)}:</p>
+<p>Ya puedes leer el número ${m.numero}: <b>${esc(m.titulo)}</b>. Reseñas, horóscopo lector, entrevistas y todo lo que pasa en el club.</p>
+${m.portada_url ? `<p style="text-align:center;margin:18px 0"><a href="${leer}"><img src="${esc(m.portada_url)}" width="240" alt="Portada de BESO Magazine #${m.numero}" style="display:inline-block;width:240px;max-width:100%;height:auto;border:0;border-radius:4px"></a></p>` : ""}
+${boton("Leer la revista", leer)}`,
+      `Recibes este email porque te uniste a BESO y pediste los emails del club. <a href="${url(`/baja/${tokenBaja}`)}" style="color:#7a4a46">Darme de baja</a><br>`),
+  };
+}

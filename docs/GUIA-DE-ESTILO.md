@@ -63,15 +63,17 @@ Tamaños: los títulos usan `clamp()` para adaptarse (por ejemplo `.sec-head h2`
 | **Botón** (`.btn`) | Píldora roja (`border-radius:999px`), DM Sans 600, alto mínimo 44px (cómodo para el dedo). Variantes: `.ghost` (borde rojo, fondo transparente), `.wait` (tinta, para la lista de espera), `.sm` (36px). |
 | **Tarjeta de actividad** (`.ticket`) | Una entrada de cine: tarjeta blanca con el bloque de fecha rosa (día en Shrikhand y mes en Oswald), línea perforada con medias lunas y abajo el aforo con su barra y el botón. «Completo» y «Últimas plazas» van como sello en diagonal. La descripción larga va plegada en «Más información». |
 | **Libro del mes** | Sobre papel rayado, tarjeta blanca con una cinta rosa encima. La portada tiene esquinas asimétricas (como un libro de verdad) y sombra. |
-| **Polaroids** | Fondo blanco, más margen abajo, pie en Pinyon Script, giradas de -7° a 6° y alguna con un clip. |
+| **Polaroids** | Fondo blanco, más margen abajo, pie en Pinyon Script, giradas de -7° a 6° y alguna con un clip. En la cabecera, las dos primeras llevan las fotos que se suben en el panel (*Fotos de portada*), sin pie, porque la tercera les tapa la parte de abajo. Sin foto, queda el recuadro de color. La tercera es la portada del libro del mes, con «¡nunca es tarde!». |
 | **Libros de la votación** | Las candidatas son libros de frente sobre una balda, todos igual de gruesos, con la portada (la foto si la hay; si no, una dibujada con el título en Pinyon Script). El elegido sube y le sale una cinta roja de marcapáginas con un 💋. En el móvil, con 4 o 5 candidatas, pasan a ser lomos en una estantería con un sujetalibros rosa, y debajo una ficha del libro elegido. |
+| **Lector de la revista** (`/revista/N`) | La revista abierta sobre la mesa: en pantallas de 900px o más, dos páginas juntas (la portada sola y luego 2-3, 4-5…); en el móvil, una a una, que se pasan deslizando el dedo. Sombra suave debajo, flechas redondas blancas con el icono en rojo y una tira de miniaturas con la página actual marcada en rojo. Arriba, «Descargar PDF» (botón rojo) y «Todos los números» (`.ghost`). Al pasar, la hoja gira en 3D sobre el lomo (0,7 s, con una sombra que la cruza); con la revista cerrada (portada o contraportada) el libro se desliza al centro. Con «reducir movimiento» activado, las páginas cambian sin animación. |
+| **Hemeroteca** (`/revista`) | Las portadas de todos los números como polaroids un poco giradas (±1,5°), del más nuevo al más antiguo, con «#N · MES DE AÑO» en Oswald y el título debajo. Al pasar el ratón se enderezan y suben un poco. |
 | **Pasos «Cómo funciona»** | Notas de papel ligeramente giradas (±1,5°). En el móvil, rectas. |
 | **Pastillas** (`.pill`) | Estados pequeños: Gratis (verde), precio, quedan plazas, completo. |
 | **Formularios** | Campos con borde `1.5px` y esquinas de 10–12px. Al enfocarlos, el borde pasa a rojo. Siempre con `<label>`. |
 | **Ayuda ⓘ** (`Info`) | Las explicaciones de los campos del panel van en un ⓘ junto a la etiqueta, que se abre al pasar el ratón, tocarlo o enfocarlo. Así no descuadran los campos que van en la misma fila. |
 | **Subir foto** (`.subir`) | Caja de borde discontinuo rosa. Se pulsa o se arrastra una foto, y se reduce en el navegador a 1200px. |
 
-Iconos: trazos finos en SVG (`stroke-width:2`) y en rojo. Emojis solo como guiño (💋 📅 📖), nunca como única información.
+Iconos: trazos finos en SVG (`stroke-width:2`) y en rojo. Emojis solo como guiño (💋 📅 📖), nunca como única información. El menú del panel va sin emojis, solo con texto.
 
 ## 6. Tamaños de pantalla
 
@@ -82,7 +84,7 @@ El diseño está pensado para **1080px de ancho de contenido** (`.wrap`) y funci
 | Móvil (< 760px) | Una columna, el menú superior se esconde y queda «Únete al club». Las polaroids encogen y los pasos dejan de estar girados. |
 | Tablet y portátil | Rejillas de 2–3 columnas. |
 | Pantalla grande (≥ 1600px) y ultrawide | Todo se amplía en proporción con `zoom` (1,15 → 1,75) para que no quede una tira pequeña en el centro. Los adornos se colocan respecto al contenido, no a los bordes de la pantalla. |
-| Panel en el móvil | El menú lateral pasa a ser una barra abajo, con textos cortos y desplazable de lado. |
+| Panel en el móvil | El menú lateral pasa a ser una barra arriba con «BESO panel», la sección en la que estás y un botón «Menú». Al pulsarlo se despliegan todas las secciones en dos columnas, con «Ver la web pública» y «Salir» debajo. Nada se desplaza de lado. |
 
 Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 440 (iPhone Pro Max), 820, 1280, 1920 y 3440 px**. No debe haber scroll horizontal.
 
@@ -94,6 +96,7 @@ Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 440 (iPh
 - Solo Helvetica/Arial. Lo que necesite la letra de la marca va como imagen PNG a 2x con texto `alt`.
 - Cada email lleva al final un texto oculto único (`Ref. …`). Si no, Gmail esconde el contenido repetido tras unos «•••».
 - Botones de email: píldora roja con texto blanco en negrita.
+- El aviso de número nuevo de la revista lleva la portada (240px de ancho, enlazada al lector) y el botón «Leer la revista». Se manda a quien marcó «Quiero recibir por email la agenda y la revista».
 
 ## 8. Tono y textos
 

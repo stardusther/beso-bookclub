@@ -1,22 +1,23 @@
 import "server-only";
 import { supabasePublico } from "./supabase/server";
 import { mesActual } from "./fechas";
-import type { ActividadPublica, Libro, Magazine, Recuento, Votacion } from "./tipos";
+import type { ActividadPublica, FotoPortada, Libro, Magazine, Recuento, Votacion } from "./tipos";
 
 /** Todo lo que necesita la portada, en paralelo. */
 export async function datosPortada() {
   const sb = supabasePublico();
   const mes = mesActual();
   const ahora = new Date().toISOString();
-  const [libro, actividades, leidos, magazine, votacion] = await Promise.all([
+  const [libro, actividades, leidos, magazine, votacion, fotos] = await Promise.all([
     sb.from("libros").select("*").eq("mes", mes).maybeSingle<Libro>(),
     sb.from("actividades_publicas").select("*").gte("inicio", ahora).order("inicio").returns<ActividadPublica[]>(),
     sb.from("libros").select("id, mes, titulo, autora, portada_url").lt("mes", mes).order("mes", { ascending: false }).limit(24),
     sb.from("magazines").select("*").order("numero", { ascending: false }).limit(1).maybeSingle<Magazine>(),
     // Votación del libro de un mes que aún no ha empezado (abierta o con ganadora recién anunciada).
     sb.from("votaciones").select("*, candidatas!candidatas_votacion_id_fkey(*)").gt("mes", mes).order("mes").limit(1).maybeSingle<Votacion>(),
+    sb.from("fotos_portada").select("posicion, url").returns<FotoPortada[]>(),
   ]);
-  for (const r of [libro, actividades, leidos, magazine, votacion]) if (r.error) throw r.error;
+  for (const r of [libro, actividades, leidos, magazine, votacion, fotos]) if (r.error) throw r.error;
   let resultados: Recuento | null = null;
   if (votacion.data?.ganadora_id) {
     const { data } = await sb.rpc("resultados_votacion", { p_votacion: votacion.data.id });
@@ -30,8 +31,26 @@ export async function datosPortada() {
     actividades: (actividades.data ?? []).map((a) => ({ ...a, precio: Number(a.precio) })),
     leidos: (leidos.data ?? []) as Pick<Libro, "id" | "mes" | "titulo" | "autora" | "portada_url">[],
     magazine: magazine.data,
+    fotos: Object.fromEntries((fotos.data ?? []).map((f) => [f.posicion, f])) as Partial<Record<1 | 2, FotoPortada>>,
     votacion: v && v.candidatas.length > 0 ? v : null,
     resultados,
     votacionCerrada: !!v && new Date(v.cierra_at).getTime() <= Date.now(),
   };
+}
+
+const CAMPOS_REVISTA = "id, numero, titulo, enlace, portada_url, paginas, aviso_enviado_at, created_at";
+
+/** Todos los números de la revista, del más nuevo al más antiguo (hemeroteca). */
+export async function revistas() {
+  const { data, error } = await supabasePublico().from("magazines").select(CAMPOS_REVISTA).order("numero", { ascending: false }).returns<Magazine[]>();
+  if (error) throw error;
+  return data ?? [];
+}
+
+/** Un número concreto de la revista, o null si no existe. */
+export async function revista(numero: number) {
+  if (!Number.isInteger(numero) || numero < 1) return null;
+  const { data, error } = await supabasePublico().from("magazines").select(CAMPOS_REVISTA).eq("numero", numero).maybeSingle<Magazine>();
+  if (error) throw error;
+  return data;
 }

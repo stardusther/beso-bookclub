@@ -17,11 +17,11 @@ export default async function Baja({ params, searchParams }: { params: Promise<{
     <main className="pagina-simple">
       <div className="tarjeta">
         {hecho ? (
-          <><h1>Hecho</h1><p>Ya no te mandaremos la agenda por email. Sigues siendo parte del club 💋</p><Link className="btn" href="/">Volver a la web</Link></>
+          <><h1>Hecho</h1><p>Ya no te mandaremos la agenda ni la revista por email. Sigues siendo parte del club 💋</p><Link className="btn" href="/">Volver a la web</Link></>
         ) : si ? (
           <><h1>Ups</h1><p>Este enlace no es válido. Escríbenos por Instagram y lo arreglamos.</p></>
         ) : (
-          <><h1>¿Dejar de recibir la agenda?</h1><p>Seguirás en el club; solo dejarás de recibir el email mensual.</p>
+          <><h1>¿Dejar de recibir nuestros emails?</h1><p>Seguirás en el club; solo dejarás de recibir la agenda y los avisos de la revista.</p>
             <a className="btn" href={`/baja/${token}?si=1`}>Sí, darme de baja</a></>
         )}
       </div>

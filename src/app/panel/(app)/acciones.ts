@@ -9,7 +9,7 @@ import { supabaseServidor } from "@/lib/supabase/server";
 import { avisarPromovidas } from "@/lib/avisos";
 import { enviarEmail, enviarVarios } from "@/lib/email";
 import { FECHA_POR_CONCRETAR, isoDesdeLocal, mesAnio, mesActual } from "@/lib/fechas";
-import { emailAgenda, emailMensaje, type ActividadEmail } from "@/lib/plantillas";
+import { emailAgenda, emailMagazine, emailMensaje, type ActividadEmail } from "@/lib/plantillas";
 import type { Tienda } from "@/lib/tipos";
 
 export type Estado = { error?: string } | null;
@@ -210,6 +210,20 @@ export async function enviarAgenda(_: Estado, f: FormData): Promise<Estado> {
 }
 
 // ---------------------------------------------------------------- Magazine
+/** Ruta dentro del bucket `imagenes` a partir de su URL pública (null si no es nuestra). */
+const rutaImagen = (u: string) => u.match(/\/storage\/v1\/object\/public\/imagenes\/(.+)$/)?.[1] ?? null;
+
+/** Lista de URLs de páginas que manda el formulario: solo imágenes de la revista de nuestro bucket. */
+function leerPaginas(f: FormData): string[] | null {
+  const crudo = texto(f, "paginas");
+  if (!crudo) return null;
+  let datos: unknown;
+  try { datos = JSON.parse(crudo); } catch { throw new Error("Las páginas no son válidas. Vuelve a elegir el PDF."); }
+  const lista = z.array(z.string().max(500)).max(200).safeParse(datos);
+  if (!lista.success || lista.data.length === 0 || !lista.data.every((u) => rutaImagen(u)?.startsWith("magazine/"))) throw new Error("Las páginas no son válidas. Vuelve a elegir el PDF.");
+  return lista.data;
+}
+
 export async function guardarMagazine(_: Estado, f: FormData): Promise<Estado> {
   const { sb } = await organizadora();
   const numero = Number(texto(f, "numero"));
@@ -219,10 +233,65 @@ export async function guardarMagazine(_: Estado, f: FormData): Promise<Estado> {
   if (!titulo) return { error: "Falta el título del número" };
   if (!/^https?:\/\//.test(enlace)) return { error: "El enlace tiene que empezar por https://" };
   let portada: string | null | undefined;
-  try { portada = await subirImagen(sb, f, "portada", "magazine"); } catch (e) { return { error: (e as Error).message }; }
-  const { error } = await sb.from("magazines").upsert({ numero, titulo, enlace, ...(portada !== undefined ? { portada_url: portada } : {}) }, { onConflict: "numero" });
+  let paginas: string[] | null;
+  try {
+    portada = await subirImagen(sb, f, "portada", "magazine");
+    paginas = marcado(f, "paginas_quitar") ? [] : leerPaginas(f);
+  } catch (e) { return { error: (e as Error).message }; }
+
+  const { data: antes } = await sb.from("magazines").select("portada_url, paginas").eq("numero", numero).maybeSingle<{ portada_url: string | null; paginas: string[] }>();
+  // Sin portada propia, la portada es la primera página del PDF.
+  const portadaAntes = antes?.portada_url ?? null;
+  const portadaEraPagina = !!portadaAntes && (antes?.paginas ?? []).includes(portadaAntes);
+  if (portada === undefined && paginas !== null && (!portadaAntes || portadaEraPagina)) portada = paginas[0] ?? null;
+
+  const { error } = await sb.from("magazines").upsert({
+    numero, titulo, enlace,
+    ...(portada !== undefined ? { portada_url: portada } : {}),
+    ...(paginas !== null ? { paginas } : {}),
+  }, { onConflict: "numero" });
   if (error) { console.error(error); return { error: "No se pudo guardar." }; }
-  volver("/panel/magazine", "Magazine actualizada en la web");
+
+  // Si se han cambiado las páginas, se borran las imágenes viejas para no llenar el almacenamiento.
+  if (paginas !== null && antes?.paginas?.length) {
+    const viejas = antes.paginas.filter((u) => !paginas.includes(u)).map(rutaImagen).filter((r): r is string => !!r);
+    if (viejas.length) { const { error: e } = await sb.storage.from("imagenes").remove(viejas); if (e) console.error(e); }
+  }
+  volver(`/panel/magazine?numero=${numero}`, paginas?.length ? `Número ${numero} guardado con ${paginas.length} páginas` : "Magazine actualizada en la web");
+  return null;
+}
+
+export async function avisarMagazine(_: Estado, f: FormData): Promise<Estado> {
+  const { sb, email } = await organizadora();
+  const numero = Number(texto(f, "numero"));
+  const prueba = texto(f, "modo") === "prueba";
+  const { data: m } = await sb.from("magazines").select("numero, titulo, portada_url, aviso_enviado_at").eq("numero", numero).maybeSingle<{ numero: number; titulo: string; portada_url: string | null; aviso_enviado_at: string | null }>();
+  if (!m) return { error: "No encontramos ese número." };
+  if (prueba) {
+    await enviarEmail({ para: { email }, ...emailMagazine("organizadora", m, "00000000-0000-0000-0000-000000000000") });
+    volver(`/panel/magazine?numero=${numero}`, `Prueba enviada a ${email}`);
+  }
+  if (m.aviso_enviado_at) return { error: "Este número ya se avisó por email." };
+  const { data: miembros } = await sb.from("miembros").select("nombre, email, token").eq("quiere_agenda", true);
+  if (!miembros?.length) return { error: "Todavía no hay miembros que hayan pedido los emails del club." };
+  const n = await enviarVarios(miembros.map((p) => ({ para: { email: p.email, nombre: p.nombre }, ...emailMagazine(p.nombre, m, p.token) })));
+  await sb.from("magazines").update({ aviso_enviado_at: new Date().toISOString() }).eq("numero", numero);
+  volver(`/panel/magazine?numero=${numero}`, `Aviso enviado a ${n} de ${miembros.length} miembros`);
+  return null;
+}
+
+// ---------------------------------------------------------------- Fotos de la portada
+export async function guardarFotosPortada(_: Estado, f: FormData): Promise<Estado> {
+  const { sb } = await organizadora();
+  // Una fila cada vez y solo si cambia: así la foto que no se toca se queda como estaba.
+  for (const posicion of [1, 2] as const) {
+    let url: string | null | undefined;
+    try { url = await subirImagen(sb, f, `foto_${posicion}`, "portada"); } catch (e) { return { error: (e as Error).message }; }
+    if (url === undefined) continue;
+    const { error } = await sb.from("fotos_portada").upsert({ posicion, url, updated_at: new Date().toISOString() }, { onConflict: "posicion" });
+    if (error) { console.error(error); return { error: "No se pudo guardar." }; }
+  }
+  volver("/panel/portada", "Fotos de la portada actualizadas en la web");
   return null;
 }
 

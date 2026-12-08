@@ -63,6 +63,7 @@
   .p2 .ph{background:linear-gradient(135deg,#d99aa8,#a2566a)}
   .p3{left:26%;top:150px;transform:rotate(2deg);z-index:2}
   .p3 .ph{background:linear-gradient(135deg,#8a5a4a,#3b1d1b)}
+  .polaroid .ph.foto{width:100%;object-fit:cover;padding:0;background:var(--papel)}
   .clip{position:absolute;top:-14px;left:50%;width:14px;height:40px;border:2px solid #9a9a9a;border-radius:8px;transform:translateX(-50%) rotate(8deg)}
   .note-ph{position:absolute;right:6px;bottom:-4px;font-size:11px;color:var(--tinta-suave);background:#fff8;padding:2px 8px;border-radius:6px}
   @media (max-width:760px){
@@ -349,6 +350,68 @@
   .vt-votar{grid-template-columns:1fr;padding:22px}
   .vt-fila{grid-template-columns:1fr 50px}.vt-barra{grid-column:1/-1;grid-row:2}
   .vt-ganadora{grid-template-columns:1fr;padding:24px}.vt-ganadora .vt-cover{max-width:200px;margin:0 auto}
+}
+
+/* ---------- Revista: hemeroteca (/revista) y lector (/revista/N) ---------- */
+.revista-pag{padding:40px 0 72px}
+.revista-pag .sec-head h1,.lr-cab h1{margin:0;font-size:clamp(34px,6vw,52px);color:var(--rojo);line-height:1}
+.hemeroteca{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:36px 28px}
+.hm-numero{display:block;text-decoration:none;color:var(--tinta);background:#fff;padding:10px 10px 14px;box-shadow:var(--sombra);transform:rotate(-1.5deg);transition:transform .2s}
+.hm-numero:nth-child(even){transform:rotate(1.5deg)}
+.hm-numero:hover,.hm-numero:focus-visible{transform:rotate(0) translateY(-4px)}
+.hm-numero img,.hm-sin-portada{display:block;width:100%;aspect-ratio:595/841;object-fit:cover;background:var(--papel)}
+.hm-sin-portada{display:grid;place-content:center;text-align:center;color:var(--rojo)}
+.hm-sin-portada .groovy{font-size:34px;line-height:.9}.hm-sin-portada .script{font-size:26px;color:var(--tinta)}
+.hm-mes{display:block;margin-top:10px;font-size:11.5px;color:var(--tinta-suave)}
+.hm-titulo{display:block;font-weight:600;line-height:1.3}
+.lr-cab{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.lr-titulo{margin:6px 0 0;color:var(--tinta-suave)}
+.lr-acciones{display:flex;gap:10px;flex-wrap:wrap}
+.lr-mesa{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;touch-action:pan-y}
+/* La revista: un lado por página (dos en el ordenador, uno en el móvil) y, al pasar, una hoja que gira sobre el lomo. */
+.lector{--lr-alto:min(72vh,660px);--lr-giro:.7s}
+.lr-libro{position:relative;display:flex;min-width:0;perspective:2600px;filter:drop-shadow(0 14px 22px rgba(80,20,20,.28));transition:transform var(--lr-giro) ease-in-out}
+.lr-libro.doble{width:min(100%,calc(var(--lr-alto) * 2 * var(--lr-prop)))}
+.lr-libro.sola{width:min(100%,calc(var(--lr-alto) * var(--lr-prop)))}
+.lr-libro.cerrada-ini{transform:translateX(-25%)} /* solo la portada, a la derecha del lomo: se centra */
+.lr-libro.cerrada-fin{transform:translateX(25%)}
+.lr-lado{flex:1 1 0;min-width:0;aspect-ratio:var(--lr-prop)}
+.lr-libro.doble .lr-lado:first-child img{box-shadow:inset -1px 0 0 rgba(0,0,0,.08)}
+.lr-lado img,.lr-cara img{display:block;width:100%;height:100%;object-fit:cover;background:#fff;user-select:none;-webkit-user-drag:none}
+.lr-hueco{width:100%;height:100%}
+.lr-hoja{position:absolute;top:0;height:100%;z-index:2;transform-style:preserve-3d;animation:var(--lr-giro) cubic-bezier(.45,.05,.35,1) forwards}
+.lr-libro.doble .lr-hoja{width:50%}
+.lr-libro.sola .lr-hoja{width:100%;left:0;transform-origin:left center}
+.lr-hoja.adelante{left:50%;transform-origin:left center;animation-name:lr-adelante}
+.lr-libro.doble .lr-hoja.atras{left:0;transform-origin:right center;animation-name:lr-atras}
+.lr-libro.sola .lr-hoja.atras{animation-name:lr-cae}
+.lr-cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lr-dorso{transform:rotateY(180deg)}
+/* Sombra que cruza la hoja mientras gira, para que se note el papel doblándose */
+.lr-cara::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(59,29,27,.28),rgba(59,29,27,0) 45%);opacity:0;animation:lr-sombra var(--lr-giro) ease-in-out}
+.lr-dorso::after{background:linear-gradient(270deg,rgba(59,29,27,.28),rgba(59,29,27,0) 45%)}
+@keyframes lr-adelante{from{transform:rotateY(0)}to{transform:rotateY(-180deg)}}
+@keyframes lr-atras{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes lr-cae{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+@keyframes lr-sombra{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lr-libro{transition:none}}
+.lr-flecha{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#fff;box-shadow:var(--sombra);color:var(--rojo);font-size:24px;line-height:1;cursor:pointer}
+.lr-flecha:disabled{opacity:.3;cursor:default}
+.lr-flecha:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+.lr-pie{text-align:center;color:var(--tinta-suave);font-size:14px;margin:14px 0 6px}
+.lr-minis{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 12px;scrollbar-width:thin}
+.lr-minis button{flex:none;border:2px solid transparent;padding:0;border-radius:4px;background:none;cursor:pointer;opacity:.7}
+.lr-minis button.on{border-color:var(--rojo);opacity:1}
+.lr-minis img{display:block;height:84px;width:auto;border-radius:2px}
+.lr-solo-portada{text-align:center;color:var(--tinta-suave)}
+.lr-solo-portada img{max-width:min(360px,100%);box-shadow:var(--sombra);transform:rotate(-1.5deg);margin:10px auto 18px;display:block}
+@media (max-width:760px){
+  .revista-pag{padding-top:28px}
+  .hemeroteca{grid-template-columns:repeat(2,1fr);gap:26px 16px}
+  .lr-mesa{flex-wrap:wrap}
+  .lr-libro{order:-1}
+  .lr-libro.sola{width:100%}
+  .lr-pie{margin-top:10px}
 }
 
 /* ---------- Pantallas grandes ----------

@@ -30,6 +30,7 @@ supabase/seed.sql      datos de ejemplo solo para local
 supabase/templates/    email del enlace para entrar al panel
 src/app/               web pública (/, /cancelar, /baja, /privacidad, /api/calendario)
 src/app/panel/         panel (entrar, auth) y (app)/ con todas sus secciones y acciones
+src/app/revista/       hemeroteca (/revista) y lector de cada número (/revista/N)
 src/app/api/cron/      recordatorio del día antes (vercel.json lo lanza a diario)
 src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plantillas, clientes Supabase
 ```
@@ -41,6 +42,7 @@ src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plan
 - **Datos personales:** la web pública no puede leer inscripciones ni miembros (RLS). Solo ve `actividades_publicas` (con contadores) y llama a funciones concretas. El panel usa la sesión de la organizadora y RLS (`es_organizadora()`). La clave secreta solo se usa en el servidor para emails y cron.
 - **Organizadoras:** quién entra al panel se decide por email en la tabla `organizadoras` y se gestiona desde el propio panel.
 - **Horas:** se guardan en UTC y se muestran y editan siempre en `Europe/Madrid`.
+- **Revista:** en el panel se elige el PDF y el navegador (con `pdfjs-dist`) convierte cada página en una imagen WebP de 1000px y la sube directamente a Storage (`imagenes/magazine/…`); el PDF no pasa por el servidor ni se guarda. Para descargarlo, el botón lleva al enlace de Drive o Canva, así las descargas no gastan el tráfico del plan gratuito. Lecturas y descargas se cuentan sin guardar quién (`magazine_visitas`).
 
 ## Producción
 
@@ -53,7 +55,7 @@ src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plan
 1. **Supabase** (plan gratuito, región `eu-west-3`, París): crear el proyecto y luego:
    ```bash
    npx supabase link --project-ref <ref>
-   npx supabase db push            # aplica las migraciones (NO el seed)
+   npx supabase db push --remote   # aplica las migraciones (NO el seed)
    ```
    Insertar la primera organizadora (SQL editor): `insert into organizadoras (email, nombre) values ('...', '...');`
    En *Authentication → URL configuration* poner Site URL `https://besobookclub.es` y añadir `https://besobookclub.es/**` a Redirect URLs.
@@ -64,8 +66,11 @@ src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plan
 
 ## Cambios de esquema
 
+Con el CLI de Supabase 3, `db push` sin `--remote` se aplica a la base de datos **local**. Para producción hay que poner siempre `--remote`, y antes de publicar el código.
+
 ```bash
 npx supabase migration new nombre_del_cambio   # escribir el SQL
 pnpm db:reset                                  # probar en local
-npx supabase db push                           # aplicar en producción
+npx supabase db push --remote --dry-run        # ver qué se aplicaría en producción
+npx supabase db push --remote                  # aplicar en producción (pide confirmación)
 ```

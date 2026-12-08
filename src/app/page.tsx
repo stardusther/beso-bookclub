@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { Actividades } from "@/components/Actividades";
 import { LibroDelMes } from "@/components/LibroDelMes";
@@ -9,7 +10,7 @@ import { mesAnio } from "@/lib/fechas";
 
 export default async function Portada() {
   await connection(); // siempre datos frescos: las plazas cambian a cada momento
-  const { mes, libro, actividades, leidos, magazine, votacion, resultados, votacionCerrada } = await datosPortada();
+  const { mes, libro, actividades, leidos, magazine, votacion, resultados, votacionCerrada, fotos } = await datosPortada();
   const final = libro?.actividad_final_id ? actividades.find((a) => a.id === libro.actividad_final_id) ?? null : null;
   const nombreMes = mesAnio(mes + "T12:00:00Z").split(" ")[0].toLowerCase();
 
@@ -47,8 +48,17 @@ export default async function Portada() {
               </div>
             </div>
             <div className="collage" aria-hidden="true">
-              <div className="polaroid p1"><div className="ph" /></div>
-              <div className="polaroid p2"><div className="ph" /></div>
+              {([1, 2] as const).map((n) => {
+                const foto = fotos[n];
+                return (
+                  <div className={`polaroid p${n}`} key={n}>
+                    {foto?.url
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img className="ph foto" src={foto.url} alt="" />
+                      : <div className="ph" />}
+                  </div>
+                );
+              })}
               <div className="polaroid p3"><div className="clip" />
                 {libro?.portada_url
                   // eslint-disable-next-line @next/next/no-img-element
@@ -130,7 +140,10 @@ export default async function Portada() {
                   <h3>BESO<br />Magazine</h3>
                   <div className="num">número #{magazine.numero} · {magazine.titulo}</div>
                   <p>Reseñas, horóscopo lector y entrevistas.</p>
-                  <a className="btn ghost" href={magazine.enlace} target="_blank" rel="noopener noreferrer">Leer la revista</a>
+                  <div className="ctas" style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                    <Link className="btn" href={`/revista/${magazine.numero}`}>Leer la revista</Link>
+                    <Link className="btn ghost" href="/revista">Todos los números</Link>
+                  </div>
                 </div>
                 {magazine.portada_url
                   // eslint-disable-next-line @next/next/no-img-element

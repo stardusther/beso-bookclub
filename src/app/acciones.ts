@@ -97,3 +97,11 @@ export async function votar(_: unknown, form: FormData): Promise<ResultadoVoto> 
   const recuento = Object.fromEntries(((data ?? []) as { candidata_id: string; votos: number }[]).map((r) => [r.candidata_id, r.votos]));
   return { ok: true, recuento, elegida: p.data.candidata };
 }
+
+// ---------------------------------------------------------------- Revista
+/** Suma una lectura (al abrir el lector) o una descarga (al pulsar «Descargar PDF»). Anónimo. */
+export async function contarMagazine(numero: number, tipo: "lectura" | "descarga") {
+  if (!Number.isInteger(numero) || numero < 1 || (tipo !== "lectura" && tipo !== "descarga")) return;
+  const { error } = await supabasePublico().rpc("contar_magazine", { p_numero: numero, p_tipo: tipo });
+  if (error) console.error(error);
+}

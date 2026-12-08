@@ -54,18 +54,18 @@ export default async function MagazinePagina({ searchParams }: { searchParams: P
       {lista.length > 0 && (
         <div className="card" style={{ marginTop: 18 }}>
           <h3 style={{ marginTop: 0 }}>Números publicados</h3>
-          <table>
+          <table className="tabla-fichas">
             <thead><tr><th>Número</th><th className="ocultar-movil">Páginas</th><th>Lecturas</th><th>Descargas</th><th>Aviso por email</th><th></th></tr></thead>
             <tbody>
               {lista.map((x) => {
                 const c = contador.get(x.id);
                 return (
                   <tr key={x.id}>
-                    <td><b>#{x.numero}</b> {x.titulo}</td>
+                    <td className="celda-entera"><b>#{x.numero}</b> {x.titulo}</td>
                     <td className="ocultar-movil">{x.paginas.length || "Solo enlace"}</td>
-                    <td>{c?.lecturas ?? 0}</td>
-                    <td>{c?.descargas ?? 0}</td>
-                    <td>
+                    <td data-etiqueta="Lecturas">{c?.lecturas ?? 0}</td>
+                    <td data-etiqueta="Descargas">{c?.descargas ?? 0}</td>
+                    <td className="celda-acciones">
                       {x.aviso_enviado_at ? `Enviado el ${fechaCorta(x.aviso_enviado_at)}` : (
                         <Formulario accion={avisarMagazine} className="acciones-aviso">
                           <input type="hidden" name="numero" value={x.numero} />
@@ -74,7 +74,7 @@ export default async function MagazinePagina({ searchParams }: { searchParams: P
                         </Formulario>
                       )}
                     </td>
-                    <td><Link className="btn ghost sm" href={`/panel/magazine?numero=${x.numero}`}>Editar</Link></td>
+                    <td className="celda-acciones"><div className="acciones-fila"><Link className="btn ghost sm" href={`/panel/magazine?numero=${x.numero}`}>Editar</Link></div></td>
                   </tr>
                 );
               })}

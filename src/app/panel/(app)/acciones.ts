@@ -349,7 +349,13 @@ export async function guardarVotacion(_: Estado, f: FormData): Promise<Estado> {
     candidatas.push({ ...r.data, clave: c.clave });
   }
 
-  const fila = { mes: `${p.data.mes}-01`, cierra_at: isoDesdeLocal(p.data.fecha, p.data.hora) };
+  const fila: { mes: string; cierra_at: string; cierre_revisado_at?: null } = {
+    mes: `${p.data.mes}-01`,
+    cierra_at: isoDesdeLocal(p.data.fecha, p.data.hora),
+  };
+  // Si el plazo acaba en el futuro (por ejemplo, porque se alarga tras un empate),
+  // la votación se tiene que volver a cerrar sola cuando llegue esa fecha.
+  if (new Date(fila.cierra_at) > new Date()) fila.cierre_revisado_at = null;
   const res = id ? await sb.from("votaciones").update(fila).eq("id", id).select("id").single()
     : await sb.from("votaciones").insert(fila).select("id").single();
   if (res.error) {

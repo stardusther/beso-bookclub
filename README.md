@@ -20,7 +20,7 @@ pnpm test            # tests (ritmo de lectura, fechas)
 
 - `.env.local` ya apunta al Supabase local. Sin `BREVO_API_KEY`, los emails se ven en Mailpit: <http://127.0.0.1:54324>.
 - Panel: <http://localhost:3000/panel>, entra con `organizadora@besobookclub.test` y abre el enlace en Mailpit.
-- Recordatorios: `curl -H "authorization: Bearer local-cron-secret" localhost:3000/api/cron/recordatorios`.
+- Recordatorios y cierre de votaciones: `curl -H "authorization: Bearer local-cron-secret" localhost:3000/api/cron/recordatorios`.
 
 ## Cómo está organizado
 
@@ -31,7 +31,7 @@ supabase/templates/    email del enlace para entrar al panel
 src/app/               web pública (/, /cancelar, /baja, /privacidad, /api/calendario)
 src/app/panel/         panel (entrar, auth) y (app)/ con todas sus secciones y acciones
 src/app/revista/       hemeroteca (/revista) y lector de cada número (/revista/N)
-src/app/api/cron/      recordatorio del día antes (vercel.json lo lanza a diario)
+src/app/api/cron/      recordatorio del día antes y cierre de votaciones (vercel.json lo lanza a diario)
 src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plantillas, clientes Supabase
 ```
 
@@ -40,8 +40,10 @@ src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plan
 - **Aforo sin carreras:** apuntarse pasa por la función `inscribirse()` de Postgres, que bloquea la fila de la actividad. Con 20 peticiones simultáneas a 15 plazas entran 15 y 5 van a lista de espera.
 - **Lista de espera automática:** `cancelar_inscripcion()` y `promover_espera()` pasan a confirmada a la primera en espera cuando se libera hueco (al cancelar, al quitar a alguien en el panel o al subir el aforo) y se le manda un email.
 - **Datos personales:** la web pública no puede leer inscripciones ni miembros (RLS). Solo ve `actividades_publicas` (con contadores) y llama a funciones concretas. El panel usa la sesión de la organizadora y RLS (`es_organizadora()`). La clave secreta solo se usa en el servidor para emails y cron.
-- **Organizadoras:** quién entra al panel se decide por email en la tabla `organizadoras` y se gestiona desde el propio panel.
+- **Que no se pueda saber quién está:** ningún formulario público desvela si un correo ya está en el club. `inscribirse()` y `unirse_club()` solo las llama el servidor (la primera devuelve el token de cancelación). Si el correo ya estaba, la pantalla dice lo mismo que a alguien nuevo y se le manda a su correo un recordatorio con su nombre de verdad. Unirse con un correo que ya es miembro no cambia sus datos. Entrar al panel responde siempre igual y el enlace se envía después de responder.
+- **Organizadoras:** quién entra al panel se decide por email en la tabla `organizadoras` y se gestiona desde el propio panel. El registro libre de Supabase está **cerrado**: la cuenta de una organizadora la crea el servidor la primera vez que pide el enlace.
 - **Horas:** se guardan en UTC y se muestran y editan siempre en `Europe/Madrid`.
+- **Cierre de la votación:** al pasar `cierra_at`, `cerrar_votaciones_vencidas()` da como ganadora a la más votada y la pone como libro de ese mes (igual que «Anunciar ganadora»). Se llama al cargar la portada, al abrir «Votación» en el panel y en el cron diario, y manda un email a las organizadoras. Con empate o sin votos no anuncia ninguna: avisa para que elijan. Cada votación se revisa una vez (`cierre_revisado_at`): si se quita la ganadora no vuelve a anunciarse sola; si se alarga el plazo, sí.
 - **Revista:** en el panel se elige el PDF y el navegador (con `pdfjs-dist`) convierte cada página en una imagen WebP de 1000px y la sube directamente a Storage (`imagenes/magazine/…`); el PDF no pasa por el servidor ni se guarda. Para descargarlo, el botón lleva al enlace de Drive o Canva, así las descargas no gastan el tráfico del plan gratuito. Lecturas y descargas se cuentan sin guardar quién (`magazine_visitas`).
 
 ## Producción
@@ -58,6 +60,7 @@ src/lib/               fechas (siempre en hora de Granada), ritmo, emails y plan
    npx supabase db push --remote   # aplica las migraciones (NO el seed)
    ```
    Insertar la primera organizadora (SQL editor): `insert into organizadoras (email, nombre) values ('...', '...');`
+   En *Authentication → Sign In / Providers* desactivar «Allow new users to sign up» (las cuentas las crea el servidor).
    En *Authentication → URL configuration* poner Site URL `https://besobookclub.es` y añadir `https://besobookclub.es/**` a Redirect URLs.
    En *Authentication → Emails*, pegar `supabase/templates/enlace.html` como plantilla de *Magic link* y configurar el SMTP de Brevo (para que el enlace de entrar no use el SMTP de pruebas de Supabase, limitado a pocos emails por hora).
 2. **Brevo:** crear una cuenta, verificar el dominio (registros DNS que indica Brevo: SPF, DKIM y DMARC), crear una API key y obtener las credenciales SMTP.

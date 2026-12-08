@@ -77,6 +77,16 @@ export function emailBienvenida(nombre: string) {
   };
 }
 
+/** Para quien rellena «Únete» con un correo que ya era miembro. */
+export function emailYaEresDeBeso(nombre: string) {
+  return {
+    asunto: "💋 Ya formabas parte de BESO",
+    html: marco(`¡Hola, ${esc(nombre)}!`,
+      `<p>Alguien (seguramente tú) ha vuelto a rellenar «Únete a BESO» con este email, pero ya formabas parte del club, así que no hemos cambiado nada.</p>
+<p>Si quieres cambiar tus datos o volver a recibir la agenda, contesta a este email y lo hacemos nosotras.</p>${boton("Ver el libro del mes", url("/#libro"))}`),
+  };
+}
+
 export type AgendaDatos = {
   mesTexto: string;
   mensaje: string;
@@ -108,5 +118,30 @@ export function emailMagazine(nombre: string, m: { numero: number; titulo: strin
 ${m.portada_url ? `<p style="text-align:center;margin:18px 0"><a href="${leer}"><img src="${esc(m.portada_url)}" width="240" alt="Portada de BESO Magazine #${m.numero}" style="display:inline-block;width:240px;max-width:100%;height:auto;border:0;border-radius:4px"></a></p>` : ""}
 ${boton("Leer la revista", leer)}`,
       `Recibes este email porque te uniste a BESO y pediste los emails del club. <a href="${url(`/baja/${tokenBaja}`)}" style="color:#7a4a46">Darme de baja</a><br>`),
+  };
+}
+
+/** Para las organizadoras: la votación del libro se ha cerrado sola. */
+export function emailVotacionCerrada(c: { mes: string; ganadora: string | null; votos: number; empatadas: string[] | null }) {
+  const mes = new Intl.DateTimeFormat("es-ES", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${c.mes}T12:00:00Z`));
+  const panel = boton("Abrir la votación en el panel", url("/panel/votacion"));
+  if (c.ganadora) {
+    return {
+      asunto: `Votación cerrada: «${c.ganadora}» es el libro de ${mes}`,
+      html: marco("La votación se ha cerrado",
+        `<p>Se acabó el plazo y ha ganado <b>«${esc(c.ganadora)}»</b> con ${c.votos} ${c.votos === 1 ? "voto" : "votos"}.</p>
+<p>Ya sale en la web como ganadora y como libro de ${mes}. Si queréis cambiar algo (la portada, el número de páginas…), hacedlo desde «Libro del mes» en el panel.</p>
+${panel}`),
+    };
+  }
+  const motivo = c.votos === 0
+    ? "nadie ha votado"
+    : `hay empate a ${c.votos} ${c.votos === 1 ? "voto" : "votos"} entre ${(c.empatadas ?? []).map((t) => `«${esc(t)}»`).join(" y ")}`;
+  return {
+    asunto: `Votación cerrada sin ganadora: os toca elegir el libro de ${mes}`,
+    html: marco("La votación se ha cerrado sin ganadora",
+      `<p>Se acabó el plazo, pero ${motivo}, así que no se ha anunciado ninguna sola.</p>
+<p>Desde el panel podéis anunciar la que elijáis o alargar el plazo: si lo alargáis, al llegar la nueva fecha se vuelve a cerrar sola.</p>
+${panel}`),
   };
 }

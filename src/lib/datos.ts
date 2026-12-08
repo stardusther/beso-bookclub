@@ -1,11 +1,30 @@
 import "server-only";
-import { supabasePublico } from "./supabase/server";
+import { after } from "next/server";
+import { supabasePublico, supabasePublicoSinMemoria } from "./supabase/server";
 import { mesActual } from "./fechas";
+import { avisarOrganizadoras, cerrarVotacionesVencidas } from "./votaciones";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ActividadPublica, FotoPortada, Libro, Magazine, Recuento, Votacion } from "./tipos";
 
-/** Todo lo que necesita la portada, en paralelo. */
+/**
+ * Todo lo que necesita la portada.
+ * Si la votación acaba de vencer y aún no se ha cerrado, la cierra (ver lib/votaciones.ts)
+ * y vuelve a leer, para que quien entra ya vea la ganadora.
+ */
 export async function datosPortada() {
-  const sb = supabasePublico();
+  const datos = await leerPortada(supabasePublico());
+  const votacion = datos.votacion;
+  const porCerrar = votacion && datos.votacionCerrada && !votacion.ganadora_id && !votacion.cierre_revisado_at;
+  if (!porCerrar) return datos;
+
+  const cierres = await cerrarVotacionesVencidas();
+  if (!cierres.length) return datos;
+  after(() => avisarOrganizadoras(cierres)); // el email sale después de responder: la página no espera
+  return leerPortada(supabasePublicoSinMemoria());
+}
+
+/** Lee de Supabase todo lo de la portada, en paralelo. */
+async function leerPortada(sb: SupabaseClient) {
   const mes = mesActual();
   const ahora = new Date().toISOString();
   const [libro, actividades, leidos, magazine, votacion, fotos] = await Promise.all([

@@ -3,15 +3,18 @@ import { supabaseSistema } from "@/lib/supabase/server";
 import { enviarVarios } from "@/lib/email";
 import { localDesdeIso } from "@/lib/fechas";
 import { emailRecordatorio, type ActividadEmail } from "@/lib/plantillas";
+import { avisarOrganizadoras, cerrarVotacionesVencidas } from "@/lib/votaciones";
 
 /**
  * Se ejecuta una vez al día (vercel.json). Manda el recordatorio a las confirmadas
  * de las actividades de mañana (o de hoy, si se crearon tarde y aún no se avisó).
  * También borra las inscripciones de actividades de hace más de 12 meses
  * (lo que dice /privacidad) y mantiene despierta la base de datos del plan gratuito.
+ * Y cierra las votaciones vencidas, por si nadie ha entrado en la web desde el cierre.
  */
 export async function GET(req: NextRequest) {
-  if (req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  const secreto = process.env.CRON_SECRET;
+  if (!secreto || req.headers.get("authorization") !== `Bearer ${secreto}`) {
     return new NextResponse("No autorizada", { status: 401 });
   }
   const sb = supabaseSistema();
@@ -40,5 +43,7 @@ export async function GET(req: NextRequest) {
     const { count } = await sb.from("inscripciones").delete({ count: "exact" }).in("actividad_id", viejas.map((v) => v.id));
     borradas = count ?? 0;
   }
-  return NextResponse.json({ ok: true, enviados: resumen, inscripciones_borradas: borradas });
+  const cierres = await cerrarVotacionesVencidas();
+  await avisarOrganizadoras(cierres);
+  return NextResponse.json({ ok: true, enviados: resumen, inscripciones_borradas: borradas, votaciones_cerradas: cierres });
 }

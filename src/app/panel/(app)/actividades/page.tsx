@@ -29,7 +29,7 @@ export default async function Actividades({ searchParams }: { searchParams: Prom
         {filas.length === 0 ? (
           <p className="vacio-estado">{pasadas ? "Aún no hay actividades pasadas." : <>No hay actividades próximas. <Link href="/panel/actividades/nueva">Crea la primera</Link>.</>}</p>
         ) : (
-          <table>
+          <table className="tabla-fichas">
             <thead><tr><th>Fecha</th><th>Actividad</th><th className="ocultar-movil">Plazas</th><th><span className="sr-only">Acciones</span></th></tr></thead>
             <tbody>
               {filas.map((e) => {
@@ -46,7 +46,7 @@ export default async function Actividades({ searchParams }: { searchParams: Prom
                       </div>
                     </td>
                     <td className="ocultar-movil">{e.ocupadas}/{e.aforo}<div className="mini-barra"><i style={{ width: `${Math.min(100, (e.ocupadas / e.aforo) * 100)}%` }} /></div></td>
-                    <td><div className="acciones-fila">
+                    <td className="celda-acciones"><div className="acciones-fila">
                       <Link className="btn ghost sm" href={`/panel/inscritas?actividad=${e.id}`}>Inscritas</Link>
                       <Link className="btn ghost sm" href={`/panel/actividades/${e.id}`}>Editar</Link>
                     </div></td>

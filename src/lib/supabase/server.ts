@@ -29,6 +29,18 @@ export function supabasePublico() {
 }
 
 /**
+ * Como `supabasePublico`, pero sin la memoria de Next: dentro de una misma petición, Next
+ * reutiliza la respuesta de una lectura que ya se hizo. Sirve para volver a leer algo que
+ * acaba de cambiar. Next no reutiliza las lecturas que llevan su propia señal de cancelación.
+ */
+export function supabasePublicoSinMemoria() {
+  return createPlainClient(URL, PUBLISHABLE, {
+    auth: { persistSession: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, signal: init?.signal ?? new AbortController().signal }) },
+  });
+}
+
+/**
  * Cliente con la clave secreta: salta RLS. SOLO para tareas del servidor que no
  * vienen de una persona (enviar emails, cron). Nunca exponer al navegador.
  */

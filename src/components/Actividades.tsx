@@ -125,11 +125,9 @@ export function Inscripcion({ actividad: a, cerrar }: { actividad: ActividadPubl
               {res.estado === "confirmada" ? "¡Plaza reservada!" : "¡Estás en la lista!"}
             </h3>
             <p>
-              {res.yaEstaba
-                ? `Ya estabas en la lista con ese email, ${res.nombre}. ¡Todo en orden!`
-                : res.estado === "confirmada"
-                  ? `Nos vemos allí, ${res.nombre}. Te hemos mandado la confirmación por email.`
-                  : `Gracias, ${res.nombre}. Si alguien libera su plaza, te la damos por orden de llegada y te avisamos por email.`}
+              {res.estado === "confirmada"
+                ? `Nos vemos allí, ${res.nombre}. Te hemos mandado la confirmación por email.`
+                : `Gracias, ${res.nombre}. Si alguien libera su plaza, te la damos por orden de llegada y te avisamos por email.`}
             </p>
             <div className="entrada"><b>{a.titulo}</b><br />{cuando(a, true)}<br />{a.lugar}</div>
             <div className="acciones">

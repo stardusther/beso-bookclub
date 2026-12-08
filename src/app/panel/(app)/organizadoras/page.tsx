@@ -13,14 +13,14 @@ export default async function Organizadoras() {
       <p className="muted">Quien esté aquí puede entrar al panel con su email (le llega un enlace, sin contraseña).</p>
       <div className="dos">
         <div className="card" style={{ padding: "8px 12px" }}>
-          <table>
+          <table className="tabla-fichas">
             <thead><tr><th>Nombre</th><th>Email</th><th><span className="sr-only">Acciones</span></th></tr></thead>
             <tbody>
               {(data ?? []).map((o) => (
                 <tr key={o.email}>
-                  <td>{o.nombre}</td>
-                  <td className="muted">{o.email}</td>
-                  <td><div className="acciones-fila">
+                  <td className="celda-entera">{o.nombre}</td>
+                  <td className="muted celda-entera celda-email">{o.email}</td>
+                  <td className="celda-acciones"><div className="acciones-fila">
                     {o.email.toLowerCase() === email.toLowerCase() ? <span className="pill ok">Tú</span> : (
                       <form action={quitarOrganizadora}>
                         <input type="hidden" name="email" value={o.email} />

@@ -106,6 +106,8 @@ export type Votacion = {
   mes: string;
   cierra_at: string;
   ganadora_id: string | null;
+  /** Cuándo se revisó sola al acabar el plazo (null si aún no). */
+  cierre_revisado_at: string | null;
   candidatas: Candidata[];
 };
 

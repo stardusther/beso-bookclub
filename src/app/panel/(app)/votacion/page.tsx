@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { organizadora } from "@/lib/panel";
 import { fechaCorta, fechaLarga, hora, isoDesdeLocal, localDesdeIso, mesActual, mesAnio } from "@/lib/fechas";
 import type { Votacion } from "@/lib/tipos";
+import { avisarOrganizadoras, cerrarVotacionesVencidas } from "@/lib/votaciones";
 import { BotonConfirmar } from "@/components/panel/Confirmar";
 import { anunciarGanadora, borrarVotacion, borrarVoto, quitarGanadora } from "../acciones";
 import { VotacionForm } from "./VotacionForm";
@@ -23,6 +25,9 @@ type Voto = { id: string; candidata_id: string; email: string; created_at: strin
 export default async function VotacionPagina({ searchParams }: { searchParams: Promise<{ id?: string; nueva?: string }> }) {
   const { sb } = await organizadora();
   const { id, nueva } = await searchParams;
+  // Si alguna ha vencido y nadie ha entrado en la web desde entonces, se cierra ahora (igual que en la portada).
+  const cierres = await cerrarVotacionesVencidas();
+  if (cierres.length) after(() => avisarOrganizadoras(cierres));
   const { data: todas } = await sb.from("votaciones").select("*, candidatas!candidatas_votacion_id_fkey(*)")
     .order("mes", { ascending: false }).limit(12).returns<Votacion[]>();
   const lista = todas ?? [];
@@ -35,6 +40,9 @@ export default async function VotacionPagina({ searchParams }: { searchParams: P
   for (const x of votos ?? []) recuento.set(x.candidata_id, (recuento.get(x.candidata_id) ?? 0) + 1);
   const total = votos?.length ?? 0;
   const orden = [...(v?.candidatas ?? [])].sort((a, b) => (recuento.get(b.id) ?? 0) - (recuento.get(a.id) ?? 0));
+  // La que va primera solo se destaca si va por delante de verdad (con votos y sin empate).
+  const votosDe = (cid?: string) => (cid ? recuento.get(cid) ?? 0 : 0);
+  const lider = votosDe(orden[0]?.id) > votosDe(orden[1]?.id) ? orden[0]?.id : undefined;
   const ocupados = new Set(lista.map((x) => x.mes.slice(0, 7)));
   const meses = mesesSiguientes().filter((m) => !ocupados.has(m) || m === v?.mes.slice(0, 7));
   const titulo = (cid: string) => v?.candidatas.find((c) => c.id === cid)?.titulo ?? "—";
@@ -74,26 +82,24 @@ export default async function VotacionPagina({ searchParams }: { searchParams: P
               {mesAnio(v.mes + "T12:00:00Z")} · {total} {total === 1 ? "voto" : "votos"}
             </h3>
             <p className="muted" style={{ marginTop: -6 }}>
-              {v.ganadora_id
-                ? <>Ganadora anunciada: <b>{titulo(v.ganadora_id)}</b>. Ya es el libro de {mesAnio(v.mes + "T12:00:00Z")}.</>
-                : <>Se puede votar hasta el {fechaLarga(v.cierra_at)} a las {hora(v.cierra_at)}.</>}
+              <EstadoVotacion v={v} ganadora={v.ganadora_id ? titulo(v.ganadora_id) : null} />
             </p>
             <table>
               <thead><tr><th>Libro</th><th>Votos</th><th><span className="sr-only">Acciones</span></th></tr></thead>
               <tbody>
-                {orden.map((c, i) => {
+                {orden.map((c) => {
                   const n = recuento.get(c.id) ?? 0;
                   return (
                     <tr key={c.id}>
                       <td><b>{c.titulo}</b><br /><span className="muted">{c.autora}</span></td>
                       <td>{n} {total > 0 && <span className="muted">({Math.round((n / total) * 100)}%)</span>}
-                        {i === 0 && n > 0 && !v.ganadora_id && <> <span className="pill ok">Va ganando</span></>}
+                        {c.id === lider && !v.ganadora_id && <> <span className="pill ok">Va ganando</span></>}
                         {c.id === v.ganadora_id && <> <span className="pill ok">Ganadora</span></>}</td>
                       <td style={{ textAlign: "right" }}>
                         {!v.ganadora_id && (
                           <form action={anunciarGanadora}>
                             <input type="hidden" name="candidata" value={c.id} />
-                            <BotonConfirmar className={`btn sm ${i === 0 ? "" : "ghost"}`}
+                            <BotonConfirmar className={`btn sm ${c.id === lider ? "" : "ghost"}`}
                               pregunta={`¿Anunciar «${c.titulo}» como ganadora? Pasará a ser el libro de ${mesAnio(v.mes + "T12:00:00Z")} en la web.`}>
                               Anunciar ganadora
                             </BotonConfirmar>
@@ -152,4 +158,14 @@ export default async function VotacionPagina({ searchParams }: { searchParams: P
       )}
     </>
   );
+}
+
+/** Una frase con cómo está la votación: con ganadora, vencida sin ganadora o abierta. */
+function EstadoVotacion({ v, ganadora }: { v: Votacion; ganadora: string | null }) {
+  const plazo = `${fechaLarga(v.cierra_at)} a las ${hora(v.cierra_at)}`;
+  if (ganadora) return <>Ganadora anunciada: <b>{ganadora}</b>. Ya es el libro de {mesAnio(v.mes + "T12:00:00Z")}.</>;
+  if (new Date(v.cierra_at) <= new Date()) {
+    return <>El plazo acabó el {plazo} y no hay ganadora anunciada (hubo empate, nadie votó o la quitasteis). Anunciadla vosotras o alargad el plazo: al llegar la nueva fecha se vuelve a cerrar sola.</>;
+  }
+  return <>Se puede votar hasta el {plazo}. Al acabar el plazo, la más votada gana sola y pasa a ser el libro del mes.</>;
 }

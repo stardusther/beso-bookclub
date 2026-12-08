@@ -85,6 +85,7 @@ El diseño está pensado para **1080px de ancho de contenido** (`.wrap`) y funci
 | Tablet y portátil | Rejillas de 2–3 columnas. |
 | Pantalla grande (≥ 1600px) y ultrawide | Todo se amplía en proporción con `zoom` (1,15 → 1,75) para que no quede una tira pequeña en el centro. Los adornos se colocan respecto al contenido, no a los bordes de la pantalla. |
 | Panel en el móvil | El menú lateral pasa a ser una barra arriba con «BESO panel», la sección en la que estás y un botón «Menú». Al pulsarlo se despliegan todas las secciones en dos columnas, con «Ver la web pública» y «Salir» debajo. Nada se desplaza de lado. |
+| Tablas del panel en el móvil | Una tabla con botones por fila (actividades, revista, organizadoras) se convierte en fichas con la clase `tabla-fichas`: los datos arriba y los botones debajo, a todo el ancho y con 44 px de alto. Las celdas que ocupan toda la fila llevan `celda-entera` (y los botones, `celda-acciones`), y un número sin cabecera lleva su nombre delante con `data-etiqueta` («Lecturas 4»). |
 
 Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 440 (iPhone Pro Max), 820, 1280, 1920 y 3440 px**. No debe haber scroll horizontal.
 
@@ -96,6 +97,8 @@ Antes de publicar un cambio visual, revísalo en estas anchuras: **375, 440 (iPh
 - Solo Helvetica/Arial. Lo que necesite la letra de la marca va como imagen PNG a 2x con texto `alt`.
 - Cada email lleva al final un texto oculto único (`Ref. …`). Si no, Gmail esconde el contenido repetido tras unos «•••».
 - Botones de email: píldora roja con texto blanco en negrita.
+- Si alguien se apunta a una actividad o se une al club con un correo que ya estaba, la pantalla dice lo mismo que a alguien nuevo (así no se puede averiguar quién está). A su correo le llega, con su nombre, su confirmación de nuevo o «Ya formabas parte de BESO».
+- Cuando la votación se cierra sola, las organizadoras reciben un email sin pie de baja: «La votación se ha cerrado» (con la ganadora y sus votos) o «La votación se ha cerrado sin ganadora» (empate o ningún voto), con el botón «Abrir la votación en el panel».
 - El aviso de número nuevo de la revista lleva la portada (240px de ancho, enlazada al lector) y el botón «Leer la revista». Se manda a quien marcó «Quiero recibir por email la agenda y la revista».
 
 ## 8. Tono y textos

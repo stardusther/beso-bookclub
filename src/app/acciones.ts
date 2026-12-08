@@ -3,11 +3,11 @@
 import { z } from "zod";
 import { supabasePublico, supabaseSistema } from "@/lib/supabase/server";
 import { enviarEmail } from "@/lib/email";
-import { emailBienvenida, emailConfirmada, emailEspera, type ActividadEmail } from "@/lib/plantillas";
+import { emailBienvenida, emailConfirmada, emailEspera, emailYaEresDeBeso, type ActividadEmail } from "@/lib/plantillas";
 import type { EstadoInscripcion, Recuento } from "@/lib/tipos";
 
 export type ResultadoInscripcion =
-  | { ok: true; estado: EstadoInscripcion; yaEstaba: boolean; nombre: string }
+  | { ok: true; estado: EstadoInscripcion; nombre: string }
   | { ok: false; error: string };
 
 const esquemaInscripcion = z.object({
@@ -29,7 +29,9 @@ export async function inscribirse(_: unknown, form: FormData): Promise<Resultado
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
   const { actividad, nombre, email } = p.data;
 
-  const { data, error } = await supabasePublico()
+  // Solo el servidor puede apuntar a alguien: la función devuelve el token de cancelación.
+  const sb = supabaseSistema();
+  const { data, error } = await sb
     .rpc("inscribirse", { p_actividad: actividad, p_nombre: nombre, p_email: email })
     .single<{ estado: EstadoInscripcion; token: string; ya_estaba: boolean }>();
   if (error || !data) {
@@ -38,16 +40,30 @@ export async function inscribirse(_: unknown, form: FormData): Promise<Resultado
     return { ok: false, error: clave ? MENSAJES[clave] : "Algo ha fallado. Prueba otra vez en un momento." };
   }
 
+  const { data: a } = await sb.from("actividades")
+    .select("id, titulo, inicio, fin, lugar, precio, precio_voluntad, nota, fecha_por_concretar, aforo, lista_espera")
+    .eq("id", actividad).single<ActividadEmail & { aforo: number; lista_espera: boolean }>();
+
   if (!data.ya_estaba) {
-    const { data: a } = await supabaseSistema()
-      .from("actividades").select("id, titulo, inicio, fin, lugar, precio, precio_voluntad, nota, fecha_por_concretar").eq("id", actividad).single<ActividadEmail>();
-    if (a) {
-      const e = data.estado === "confirmada" ? emailConfirmada(nombre, a, data.token) : emailEspera(nombre, a, data.token);
-      await enviarEmail({ para: { email, nombre }, ...e });
-    }
+    if (a) await enviarEmail({ para: { email, nombre }, ...emailInscripcion(nombre, data.estado, a, data.token) });
+    return { ok: true, estado: data.estado, nombre };
   }
-  return { ok: true, estado: data.estado, yaEstaba: data.ya_estaba, nombre };
+
+  // Ese correo ya estaba apuntado. No lo decimos en pantalla: cualquiera podría escribir un
+  // correo ajeno para saber si esa persona viene. Se lo recordamos a su correo (con su nombre
+  // de verdad) y en pantalla contestamos lo mismo que a alguien que se apunta por primera vez.
+  const { data: suya } = await sb.from("inscripciones").select("nombre").eq("token", data.token).single();
+  if (a && suya) await enviarEmail({ para: { email, nombre: suya.nombre }, ...emailInscripcion(suya.nombre, data.estado, a, data.token) });
+
+  const { count: ocupadas } = await sb.from("inscripciones")
+    .select("id", { count: "exact", head: true }).eq("actividad_id", actividad).eq("estado", "confirmada");
+  const hayPlaza = !!a && (ocupadas ?? 0) < a.aforo;
+  if (!hayPlaza && !a?.lista_espera) return { ok: false, error: MENSAJES.actividad_completa };
+  return { ok: true, estado: hayPlaza ? "confirmada" : "espera", nombre };
 }
+
+const emailInscripcion = (nombre: string, estado: EstadoInscripcion, a: ActividadEmail, token: string) =>
+  estado === "confirmada" ? emailConfirmada(nombre, a, token) : emailEspera(nombre, a, token);
 
 const esquemaClub = z.object({
   nombre: z.string().trim().min(1, "Escribe tu nombre").max(120),
@@ -64,14 +80,22 @@ export async function unirseClub(_: unknown, form: FormData): Promise<ResultadoC
   const p = esquemaClub.safeParse(Object.fromEntries(form));
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
   const { nombre, email, instagram, agenda } = p.data;
-  const { data: nueva, error } = await supabasePublico().rpc("unirse_club", {
+  // Solo desde el servidor. Si el correo ya es miembro, la función no cambia nada.
+  const { data: nueva, error } = await supabaseSistema().rpc("unirse_club", {
     p_nombre: nombre, p_email: email, p_instagram: instagram, p_quiere_agenda: agenda === "on",
   });
   if (error) {
     console.error("[unirseClub]", error);
     return { ok: false, error: "Algo ha fallado. Prueba otra vez en un momento." };
   }
-  if (nueva) await enviarEmail({ para: { email, nombre }, ...emailBienvenida(nombre) });
+  if (nueva) {
+    await enviarEmail({ para: { email, nombre }, ...emailBienvenida(nombre) });
+  } else {
+    // Ya era miembro: en pantalla, lo mismo que a alguien nueva (para no desvelar quién está);
+    // a su correo, un aviso con su nombre de verdad.
+    const { data: miembro } = await supabaseSistema().from("miembros").select("nombre").eq("email", email.toLowerCase()).single();
+    if (miembro) await enviarEmail({ para: { email, nombre: miembro.nombre }, ...emailYaEresDeBeso(miembro.nombre) });
+  }
   return { ok: true, nombre };
 }
 

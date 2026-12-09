@@ -8,6 +8,7 @@ import { organizadora } from "@/lib/panel";
 import { supabaseServidor } from "@/lib/supabase/server";
 import { avisarPromovidas } from "@/lib/avisos";
 import { enviarEmail, enviarVarios } from "@/lib/email";
+import { encolar, estadoEnvio, procesarCola } from "@/lib/cola";
 import { FECHA_POR_CONCRETAR, isoDesdeLocal, mesAnio, mesActual } from "@/lib/fechas";
 import { emailAgenda, emailMagazine, emailMensaje, type ActividadEmail } from "@/lib/plantillas";
 import type { Tienda } from "@/lib/tipos";
@@ -210,10 +211,21 @@ export async function enviarAgenda(_: Estado, f: FormData): Promise<Estado> {
   const { error: yaEnviada } = await sb.from("agendas_enviadas").insert({ mes, enviada_por: email });
   if (yaEnviada) return { error: yaEnviada.code === "23505" ? "La agenda de este mes ya se ha enviado." : "No se pudo enviar. Prueba otra vez." };
 
-  const n = await enviarVarios(miembros.map((m) => ({ para: { email: m.email, nombre: m.nombre }, ...emailAgenda(m.nombre, datos, m.token) })));
-  await sb.from("agendas_enviadas").update({ destinatarias: n }).eq("mes", mes);
-  volver("/panel/agenda", `Agenda enviada a ${n} de ${miembros.length} miembros`);
+  // Va por la cola: hoy sale lo que quepa en el límite diario y el resto, los días siguientes.
+  const emails = miembros.map((m) => ({ para: { email: m.email, nombre: m.nombre }, ...emailAgenda(m.nombre, datos, m.token) }));
+  const envio = await encolar(`Agenda de ${datos.mesTexto}`, email, emails);
+  await sb.from("agendas_enviadas").update({ destinatarias: emails.length, envio_id: envio }).eq("mes", mes);
+  await procesarCola();
+  volver("/panel/agenda", await resumenEnvio("Agenda", envio));
   return null;
+}
+
+/** El mensaje que ve la organizadora al mandar un envío grande. */
+async function resumenEnvio(que: string, envio: string) {
+  const e = await estadoEnvio(envio);
+  if (!e) return `${que} en marcha`;
+  if (e.pendientes === 0) return `${que} enviada a ${e.enviados} miembros`;
+  return `${que}: ${e.enviados} enviados ya. Los otros ${e.pendientes} salen los próximos días a las 10:00, por el límite diario de emails`;
 }
 
 // ---------------------------------------------------------------- Magazine
@@ -281,9 +293,17 @@ export async function avisarMagazine(_: Estado, f: FormData): Promise<Estado> {
   if (m.aviso_enviado_at) return { error: "Este número ya se avisó por email." };
   const { data: miembros } = await sb.from("miembros").select("nombre, email, token").eq("quiere_agenda", true);
   if (!miembros?.length) return { error: "Todavía no hay miembros que hayan pedido los emails del club." };
-  const n = await enviarVarios(miembros.map((p) => ({ para: { email: p.email, nombre: p.nombre }, ...emailMagazine(p.nombre, m, p.token) })));
-  await sb.from("magazines").update({ aviso_enviado_at: new Date().toISOString() }).eq("numero", numero);
-  volver(`/panel/magazine?numero=${numero}`, `Aviso enviado a ${n} de ${miembros.length} miembros`);
+  // Se marca antes de encolar: así no se puede avisar dos veces aunque se pulse otra vez.
+  const { data: marcado } = await sb.from("magazines").update({ aviso_enviado_at: new Date().toISOString() })
+    .eq("numero", numero).is("aviso_enviado_at", null).select("numero");
+  if (!marcado?.length) return { error: "Este número ya se avisó por email." };
+
+  // Va por la cola: hoy sale lo que quepa en el límite diario y el resto, los días siguientes.
+  const emails = miembros.map((p) => ({ para: { email: p.email, nombre: p.nombre }, ...emailMagazine(p.nombre, m, p.token) }));
+  const envio = await encolar(`BESO Magazine #${numero}`, email, emails);
+  await sb.from("magazines").update({ aviso_envio_id: envio }).eq("numero", numero);
+  await procesarCola();
+  volver(`/panel/magazine?numero=${numero}`, await resumenEnvio("Aviso", envio));
   return null;
 }
 

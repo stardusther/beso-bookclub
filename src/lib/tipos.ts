@@ -55,6 +55,8 @@ export type Magazine = {
   portada_url: string | null;
   paginas: string[];            // imágenes de las páginas para leerla en la web (vacío: solo enlace)
   aviso_enviado_at: string | null;
+  /** El envío (por la cola de emails) del aviso de este número. */
+  aviso_envio_id?: string | null;
   created_at: string;
 };
 

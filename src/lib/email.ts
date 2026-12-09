@@ -1,4 +1,5 @@
 import "server-only";
+import { supabaseSistema } from "./supabase/server";
 
 export type Destinataria = { email: string; nombre?: string };
 export type Email = { para: Destinataria; asunto: string; html: string };
@@ -38,8 +39,12 @@ export async function enviarEmail({ para, asunto, html }: Email): Promise<boolea
             HTML: html,
           }),
         });
-    if (!res.ok) console.error("[email] fallo", res.status, await res.text());
-    return res.ok;
+    if (!res.ok) {
+      console.error("[email] fallo", res.status, await res.text());
+      return false;
+    }
+    await contarEnviados(1);
+    return true;
   } catch (e) {
     console.error("[email] error", e);
     return false;
@@ -54,6 +59,12 @@ export async function enviarVarios(emails: Email[]): Promise<number> {
     ok += r.filter(Boolean).length;
   }
   return ok;
+}
+
+/** Suma emails al contador de hoy (para no pasar del límite diario de Brevo, ver lib/cola.ts). */
+async function contarEnviados(n: number) {
+  const { error } = await supabaseSistema().rpc("sumar_emails", { p_n: n });
+  if (error) console.error("[email] no se pudo contar", error.message);
 }
 
 export const url = (ruta: string) => `${SITE}${ruta}`;

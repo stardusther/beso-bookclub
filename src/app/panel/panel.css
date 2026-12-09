@@ -177,3 +177,5 @@ aside .seccion-actual,aside .menu-btn{display:none}
 
 /* Aviso fijo de algo que ya se ha hecho y no se repite (la agenda de este mes ya enviada). */
 .aviso-enviada{background:#e3f2e9;color:var(--verde);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0 0}
+/* Aviso antes de un envío grande que no cabe en el día. */
+.aviso-reparto{background:#fdf0d8;color:var(--ambar);border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0 0}

@@ -1,7 +1,12 @@
 import { organizadora } from "@/lib/panel";
 import { fechaCorta, fechaLarga, hora, mesActual, mesAnio } from "@/lib/fechas";
 import { Formulario, Guardar } from "@/components/panel/Formulario";
+import { AvisoReparto, EstadoEnvio, preguntaEnvio } from "@/components/panel/EstadoEnvio";
+import { enviadosHoy, estadoEnvio } from "@/lib/cola";
 import { enviarAgenda } from "../acciones";
+
+// Al enviar, los emails que caben hoy salen en el momento: puede tardar un poco.
+export const maxDuration = 300;
 
 export default async function Agenda() {
   const { sb, email } = await organizadora();
@@ -10,8 +15,10 @@ export default async function Agenda() {
     sb.from("miembros").select("*", { count: "exact", head: true }),
     sb.from("libros").select("titulo, autora").eq("mes", mesActual()).maybeSingle(),
     sb.from("actividades").select("id, titulo, inicio, precio, precio_voluntad, fecha_por_concretar").eq("publicada", true).gte("inicio", new Date().toISOString()).order("inicio").limit(10),
-    sb.from("agendas_enviadas").select("enviada_at, enviada_por, destinatarias").eq("mes", mesActual()).maybeSingle(),
+    sb.from("agendas_enviadas").select("enviada_at, enviada_por, destinatarias, envio_id").eq("mes", mesActual()).maybeSingle(),
   ]);
+  const [hoy, estado] = await Promise.all([enviadosHoy(), enviada?.envio_id ? estadoEnvio(enviada.envio_id) : null]);
+  const n = destinatarias ?? 0;
   const mes = mesAnio(mesActual() + "T12:00:00Z").split(" ")[0].toLowerCase();
 
   return (
@@ -37,15 +44,17 @@ export default async function Agenda() {
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
               <Guardar name="modo" value="prueba" className="btn ghost" pendiente="Enviando…">Enviarme una prueba</Guardar>
               {!enviada && (
-                <Guardar name="modo" value="todas" pendiente="Enviando…" confirmar={`¿Enviar la agenda ahora a ${destinatarias ?? 0} miembros? Solo se puede mandar una vez al mes.`}>
-                  Enviar a {destinatarias ?? 0} miembros
+                <Guardar name="modo" value="todas" pendiente="Enviando…" confirmar={preguntaEnvio("la agenda", n, hoy, " Solo se puede mandar una vez al mes.")}>
+                  Enviar a {n} miembros
                 </Guardar>
               )}
             </div>
+            {!enviada && <AvisoReparto total={n} enviadosHoy={hoy} />}
             {enviada && (
               <p className="aviso-enviada">
-                La agenda de {mes} ya se envió el {fechaCorta(enviada.enviada_at)} a las {hora(enviada.enviada_at)}
-                {enviada.destinatarias != null && <> a {enviada.destinatarias} miembros</>} ({enviada.enviada_por}). Solo se manda una vez al mes: la del mes que viene se podrá enviar a partir del día 1.
+                La agenda de {mes} ya se envió el {fechaCorta(enviada.enviada_at)} a las {hora(enviada.enviada_at)} ({enviada.enviada_por}).{" "}
+                {estado ? <EstadoEnvio e={estado} /> : enviada.destinatarias != null && <>Llegó a {enviada.destinatarias} miembros.</>}{" "}
+                Solo se manda una vez al mes: la del mes que viene se podrá enviar a partir del día 1.
               </p>
             )}
             <p className="muted" style={{ fontSize: 13 }}>La prueba te llega a {email}. Mira que se ve bien antes de enviarla a todo el club.</p>

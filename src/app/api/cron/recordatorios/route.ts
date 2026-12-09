@@ -4,6 +4,10 @@ import { enviarVarios } from "@/lib/email";
 import { localDesdeIso } from "@/lib/fechas";
 import { emailRecordatorio, type ActividadEmail } from "@/lib/plantillas";
 import { avisarOrganizadoras, cerrarVotacionesVencidas } from "@/lib/votaciones";
+import { limpiarCola, procesarCola } from "@/lib/cola";
+
+// Mandar la cola de emails puede tardar (cientos de emails de cinco en cinco).
+export const maxDuration = 300;
 
 /**
  * Se ejecuta una vez al día (vercel.json). Manda el recordatorio a las confirmadas
@@ -11,6 +15,7 @@ import { avisarOrganizadoras, cerrarVotacionesVencidas } from "@/lib/votaciones"
  * También borra las inscripciones de actividades de hace más de 12 meses
  * (lo que dice /privacidad) y mantiene despierta la base de datos del plan gratuito.
  * Y cierra las votaciones vencidas, por si nadie ha entrado en la web desde el cierre.
+ * Al final manda lo que quepa hoy de la cola de envíos grandes (agenda, revista; ver lib/cola.ts).
  */
 export async function GET(req: NextRequest) {
   const secreto = process.env.CRON_SECRET;
@@ -45,5 +50,8 @@ export async function GET(req: NextRequest) {
   }
   const cierres = await cerrarVotacionesVencidas();
   await avisarOrganizadoras(cierres);
-  return NextResponse.json({ ok: true, enviados: resumen, inscripciones_borradas: borradas, votaciones_cerradas: cierres });
+  // Lo último: así los recordatorios de mañana y los avisos salen antes y la cola usa lo que sobre.
+  const cola = await procesarCola();
+  await limpiarCola();
+  return NextResponse.json({ ok: true, enviados: resumen, inscripciones_borradas: borradas, votaciones_cerradas: cierres, cola });
 }

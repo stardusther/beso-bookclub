@@ -5,19 +5,30 @@ import { Formulario, Guardar } from "@/components/panel/Formulario";
 import { ImagenInput } from "@/components/panel/ImagenInput";
 import { Info } from "@/components/panel/Info";
 import { PdfRevista } from "@/components/panel/PdfRevista";
+import { AvisoReparto, EstadoEnvio, preguntaEnvio } from "@/components/panel/EstadoEnvio";
+import { enviadosHoy, type EstadoEnvio as Estado } from "@/lib/cola";
 import type { Magazine } from "@/lib/tipos";
 import { avisarMagazine, guardarMagazine } from "../acciones";
 
 type Contador = { magazine_id: string; lecturas: number; descargas: number };
 
+
+// Al enviar, los emails que caben hoy salen en el momento: puede tardar un poco.
+export const maxDuration = 300;
+
 export default async function MagazinePagina({ searchParams }: { searchParams: Promise<{ numero?: string; nuevo?: string }> }) {
   const { sb } = await organizadora();
   const { numero, nuevo } = await searchParams;
-  const [{ data: todas }, { data: cuentas }] = await Promise.all([
+  const [{ data: todas }, { data: cuentas }, { count: destinatarias }, { data: envios }, hoy] = await Promise.all([
     sb.from("magazines").select("*").order("numero", { ascending: false }).returns<Magazine[]>(),
     sb.rpc("contador_magazines"),
+    sb.from("miembros").select("*", { count: "exact", head: true }).eq("quiere_agenda", true),
+    sb.from("envios_resumen").select("id, total, enviados, pendientes, fallidos").returns<(Estado & { id: string })[]>(),
+    enviadosHoy(),
   ]);
   const lista = todas ?? [];
+  const estadoDe = new Map((envios ?? []).map((e) => [e.id, e]));
+  const n = destinatarias ?? 0;
   const contador = new Map(((cuentas ?? []) as Contador[]).map((c) => [c.magazine_id, c]));
   const m = nuevo ? undefined : lista.find((x) => x.numero === Number(numero)) ?? lista[0];
   const siguiente = (lista[0]?.numero ?? 0) + 1;
@@ -66,11 +77,15 @@ export default async function MagazinePagina({ searchParams }: { searchParams: P
                     <td data-etiqueta="Lecturas">{c?.lecturas ?? 0}</td>
                     <td data-etiqueta="Descargas">{c?.descargas ?? 0}</td>
                     <td className="celda-acciones">
-                      {x.aviso_enviado_at ? `Enviado el ${fechaCorta(x.aviso_enviado_at)}` : (
+                      {x.aviso_enviado_at ? (
+                        <>Enviado el {fechaCorta(x.aviso_enviado_at)}.{" "}
+                          {x.aviso_envio_id && estadoDe.get(x.aviso_envio_id) && <span className="muted"><EstadoEnvio e={estadoDe.get(x.aviso_envio_id)!} /></span>}</>
+                      ) : (
                         <Formulario accion={avisarMagazine} className="acciones-aviso">
                           <input type="hidden" name="numero" value={x.numero} />
                           <Guardar name="modo" value="prueba" className="btn ghost sm" pendiente="Enviando…">Prueba a mí</Guardar>
-                          <Guardar name="modo" value="todos" className="btn sm" pendiente="Enviando…" confirmar={`¿Mandar el aviso del número ${x.numero} a todas las personas que pidieron los emails del club?`}>Avisar a todas</Guardar>
+                          <Guardar name="modo" value="todos" className="btn sm" pendiente="Enviando…" confirmar={preguntaEnvio(`el aviso del número ${x.numero}`, n, hoy)}>Avisar a todas</Guardar>
+                          <AvisoReparto total={n} enviadosHoy={hoy} />
                         </Formulario>
                       )}
                     </td>

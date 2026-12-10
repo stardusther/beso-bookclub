@@ -52,9 +52,9 @@ export default async function Agenda() {
             {!enviada && <AvisoReparto total={n} enviadosHoy={hoy} />}
             {enviada && (
               <p className="aviso-enviada">
-                La agenda de {mes} ya se envió el {fechaCorta(enviada.enviada_at)} a las {hora(enviada.enviada_at)} ({enviada.enviada_por}).{" "}
+                Enviada el {fechaCorta(enviada.enviada_at)} a las {hora(enviada.enviada_at)} por {enviada.enviada_por}.{" "}
                 {estado ? <EstadoEnvio e={estado} /> : enviada.destinatarias != null && <>Llegó a {enviada.destinatarias} miembros.</>}{" "}
-                Solo se manda una vez al mes: la del mes que viene se podrá enviar a partir del día 1.
+                La próxima se podrá enviar a partir del día 1.
               </p>
             )}
             <p className="muted" style={{ fontSize: 13 }}>La prueba te llega a {email}. Mira que se ve bien antes de enviarla a todo el club.</p>

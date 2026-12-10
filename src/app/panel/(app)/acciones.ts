@@ -216,16 +216,15 @@ export async function enviarAgenda(_: Estado, f: FormData): Promise<Estado> {
   const envio = await encolar(`Agenda de ${datos.mesTexto}`, email, emails);
   await sb.from("agendas_enviadas").update({ destinatarias: emails.length, envio_id: envio }).eq("mes", mes);
   await procesarCola();
-  volver("/panel/agenda", await resumenEnvio("Agenda", envio));
+  volver("/panel/agenda", await resumenEnvio("Agenda enviada", envio));
   return null;
 }
 
 /** El mensaje que ve la organizadora al mandar un envío grande. */
-async function resumenEnvio(que: string, envio: string) {
+async function resumenEnvio(hecho: string, envio: string) {
   const e = await estadoEnvio(envio);
-  if (!e) return `${que} en marcha`;
-  if (e.pendientes === 0) return `${que} enviada a ${e.enviados} miembros`;
-  return `${que}: ${e.enviados} enviados ya. Los otros ${e.pendientes} salen los próximos días a las 10:00, por el límite diario de emails`;
+  if (!e || e.pendientes === 0) return `${hecho} a ${e?.total ?? "todos los"} miembros`;
+  return `Han salido ${e.enviados} emails. Los otros ${e.pendientes} salen a las 10:00 de los próximos días`;
 }
 
 // ---------------------------------------------------------------- Magazine
@@ -303,7 +302,7 @@ export async function avisarMagazine(_: Estado, f: FormData): Promise<Estado> {
   const envio = await encolar(`BESO Magazine #${numero}`, email, emails);
   await sb.from("magazines").update({ aviso_envio_id: envio }).eq("numero", numero);
   await procesarCola();
-  volver(`/panel/magazine?numero=${numero}`, await resumenEnvio("Aviso", envio));
+  volver(`/panel/magazine?numero=${numero}`, await resumenEnvio("Aviso enviado", envio));
   return null;
 }
 

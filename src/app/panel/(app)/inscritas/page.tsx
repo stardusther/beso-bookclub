@@ -24,7 +24,7 @@ export default async function Inscritas({ searchParams }: { searchParams: Promis
       <div className="titulo"><h2 className="groovy">Inscritas</h2>
         {act && (
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <a className="btn ghost" href={`/panel/descargar?actividad=${act.id}`}>⬇ Descargar lista</a>
+            <a className="btn ghost" href={`/panel/descargar?actividad=${act.id}`}>Descargar lista</a>
             <Escribir actividad={act.id} confirmadas={confirmadas.length} espera={espera.length} />
           </div>
         )}

@@ -33,7 +33,7 @@ export function ImagenInput({ nombre, actual, texto }: { nombre: string; actual:
       <label className="subir">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {vista && !quitar && <img src={vista} alt="Vista previa" />}
-        📷 {vista && !quitar ? "Cambiar foto" : texto}
+        {vista && !quitar ? "Cambiar foto" : texto}
         <br /><small>Pulsa aquí o arrastra una foto (JPG, PNG o WebP)</small>
         <input ref={input} type="file" name={nombre} accept="image/jpeg,image/png,image/webp" onChange={elegir} />
       </label>

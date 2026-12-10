@@ -4,6 +4,7 @@ import { useActionState, useState, type CSSProperties } from "react";
 import { votar, type ResultadoVoto } from "@/app/acciones";
 import { fechaLarga, hora } from "@/lib/fechas";
 import type { Candidata, Recuento, Votacion as TVotacion } from "@/lib/tipos";
+import { Labios } from "@/components/Logo";
 
 /** Colores de las portadas dibujadas cuando no hay foto (verde, rosa, mostaza, vino, azul tinta). */
 const TONOS = [["#2f5d50", "#14302a"], ["#b8577a", "#5b2238"], ["#c9853f", "#6b3a14"], ["#7b2d3a", "#3a1016"], ["#3d4f6b", "#1c2638"]];
@@ -86,7 +87,7 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
         <div className="sec-head">
           <div><span className="eyebrow cond">Libro de {nombreMes}</span><h2 className="groovy">¡Tú eliges!</h2></div>
           <div className="vt-cuenta">
-            <span className="reloj" aria-hidden="true">⏳</span>
+            <span className="reloj" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rojo)" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
             {cerrada
               ? <span>La votación está cerrada. ¡Pronto anunciamos la ganadora!</span>
               : <span>Puedes votar hasta el <b>{fechaLarga(v.cierra_at)}</b> a las {hora(v.cierra_at)}</span>}
@@ -105,7 +106,7 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
                   <span className="vt-hojas" aria-hidden="true" />
                   <Portada c={c} i={i} />
                   <span className="vt-cinta" aria-hidden="true" />
-                  <span className="vt-beso" aria-hidden="true">💋</span>
+                  <span className="vt-beso" aria-hidden="true"><Labios /></span>
                 </span>
                 <span className="vt-ficha">
                   <span className="tit">{c.titulo}</span>
@@ -129,11 +130,11 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
                   style={{ "--h": `${ALTURAS[i % ALTURAS.length]}px`, background: `linear-gradient(90deg,${a},${b})` } as CSSProperties}>
                   <span className="t" aria-hidden="true">{c.titulo}</span>
                   <span className="a" aria-hidden="true">{iniciales(c.autora)}</span>
-                  <span className="vt-beso" aria-hidden="true">💋</span>
+                  <span className="vt-beso" aria-hidden="true"><Labios /></span>
                 </button>
               );
             })}
-            <span className="vt-sujeta" aria-hidden="true">💋</span>
+            <span className="vt-sujeta" aria-hidden="true"><Labios /></span>
           </div>
           <div className="vt-fichalomo" aria-live="polite">
             {fichaLomo ? (
@@ -146,13 +147,13 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
                   <div className="datos">{fichaLomo.paginas} páginas</div>
                 </div>
               </>
-            ) : <p className="pista">Toca un libro de la estantería para verlo ☝️</p>}
+            ) : <p className="pista">Toca un libro de la estantería para verlo</p>}
           </div>
         </div>
 
         {votado ? (
           <div className="vt-resultados" role="status">
-            <h3 className="groovy">¡Voto guardado! 💋</h3>
+            <h3 className="groovy">¡Voto guardado!</h3>
             <Barras candidatas={v.candidatas} recuento={votado.recuento} elegida={votado.elegida} />
             <p className="vt-sub" style={{ marginTop: 18 }}>Anunciamos la ganadora al cerrar la votación, aquí y en Instagram. ¿Quieres cambiar tu voto? Recarga la página y vota otra vez con el mismo email.</p>
           </div>
@@ -166,7 +167,7 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
               <input type="hidden" name="candidata" value={elegida ?? ""} />
               <input type="text" name="web" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />
               <div className="elegida" aria-live="polite">
-                {elegida ? <>Tu voto: <b>{v.candidatas.find((c) => c.id === elegida)?.titulo}</b></> : "Aún no has elegido: toca un libro ☝️"}
+                {elegida ? <>Tu voto: <b>{v.candidatas.find((c) => c.id === elegida)?.titulo}</b></> : "Aún no has elegido: toca un libro"}
               </div>
               <label className="sr-only" htmlFor="vt-email">Email</label>
               <input id="vt-email" name="email" type="email" required autoComplete="email" placeholder="tu@email.com" />

@@ -17,7 +17,7 @@ export default async function Baja({ params, searchParams }: { params: Promise<{
     <main className="pagina-simple">
       <div className="tarjeta">
         {hecho ? (
-          <><h1>Hecho</h1><p>Ya no te mandaremos la agenda ni la revista por email. Sigues siendo parte del club 💋</p><Link className="btn" href="/">Volver a la web</Link></>
+          <><h1>Hecho</h1><p>Ya no te mandaremos la agenda ni la revista por email. Sigues siendo parte del club.</p><Link className="btn" href="/">Volver a la web</Link></>
         ) : si ? (
           <><h1>Ups</h1><p>Este enlace no es válido. Escríbenos por Instagram y lo arreglamos.</p></>
         ) : (

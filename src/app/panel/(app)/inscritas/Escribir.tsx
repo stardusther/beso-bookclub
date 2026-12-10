@@ -12,7 +12,7 @@ export function Escribir({ actividad, confirmadas, espera }: { actividad: string
   if (!confirmadas && !espera) return null;
   return (
     <>
-      <button className="btn" onClick={() => setAbierto(true)}>✉️ Escribir…</button>
+      <button className="btn" onClick={() => setAbierto(true)}>Escribir…</button>
       {abierto && (
         <dialog ref={ref} className="drawer-dialogo" aria-labelledby="e-title" onClose={() => setAbierto(false)}>
           <div className="titulo" style={{ marginBottom: 14 }}>

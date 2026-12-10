@@ -17,7 +17,7 @@ export default async function Resumen() {
 
   return (
     <>
-      <div className="titulo"><h2 className="groovy">¡Hola! 💋</h2><Link className="btn" href="/panel/actividades/nueva">+ Nueva actividad</Link></div>
+      <div className="titulo"><h2 className="groovy">¡Hola!</h2><Link className="btn" href="/panel/actividades/nueva">+ Nueva actividad</Link></div>
       <div className="kpis">
         <div className="card kpi"><b>{prox ? fechaCorta(prox.inicio) : "—"}</b><span>{prox ? `Próxima: ${prox.titulo}` : "No hay actividades próximas"}</span></div>
         <div className="card kpi"><b>{(acts ?? []).reduce((s, a) => s + a.ocupadas, 0)}</b><span>plazas reservadas en las próximas actividades</span></div>
@@ -34,7 +34,7 @@ export default async function Resumen() {
           {(acts ?? []).slice(0, 3).map((a) => (
             <li key={a.id + "r"}>{cuando(a, true)} · {a.titulo} · {a.ocupadas}/{a.aforo} plazas</li>
           ))}
-          {libro && !nuevas && !esperando.length && !acts?.length && <li>Todo al día ✨</li>}
+          {libro && !nuevas && !esperando.length && !acts?.length && <li>Todo al día</li>}
         </ul>
       </div>
     </>

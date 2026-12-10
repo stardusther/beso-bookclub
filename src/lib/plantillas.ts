@@ -28,14 +28,14 @@ const ficha = (a: ActividadEmail) => `<div style="background:#FBF4EA;border-radi
 ${a.precio_voluntad ? "<br>Precio: <b>la voluntad</b> · lleva algo de efectivo" : a.precio > 0 ? `<br>Precio: <b>${a.precio} €</b> · se paga allí, en efectivo o Bizum` : ""}${a.nota ? `<br><i>${esc(a.nota)}</i>` : ""}</div>`;
 
 const calendario = (a: ActividadEmail) =>
-  a.fecha_por_concretar ? "" : boton("📅 Añadir a mi calendario", url(`/api/calendario/${a.id}`));
+  a.fecha_por_concretar ? "" : boton("Añadir a mi calendario", url(`/api/calendario/${a.id}`));
 
 const cancelar = (token: string) =>
   `<p style="font-size:13px;color:#7a4a46;margin-top:18px">¿No puedes venir? <a href="${url(`/cancelar/${token}`)}" style="color:#D23A2C">Libera tu plaza</a> para que otra persona pueda ir.</p>`;
 
 export function emailConfirmada(nombre: string, a: ActividadEmail, token: string) {
   return {
-    asunto: `💋 Plaza reservada: ${a.titulo}`,
+    asunto: `Plaza reservada: ${a.titulo}`,
     html: marco(`¡Nos vemos allí, ${esc(nombre)}!`,
       `<p>Tu plaza está reservada.</p>${ficha(a)}${calendario(a)}${cancelar(token)}`),
   };
@@ -51,7 +51,7 @@ export function emailEspera(nombre: string, a: ActividadEmail, token: string) {
 
 export function emailPromovida(nombre: string, a: ActividadEmail, token: string) {
   return {
-    asunto: `🎉 ¡Se ha liberado una plaza para ti! ${a.titulo}`,
+    asunto: `¡Se ha liberado una plaza para ti! ${a.titulo}`,
     html: marco(`¡Tienes plaza, ${esc(nombre)}!`,
       `<p>Se ha liberado una plaza y era tuya: ya tienes tu plaza confirmada.</p>${ficha(a)}${calendario(a)}${cancelar(token)}`),
   };
@@ -71,7 +71,7 @@ export function emailMensaje(nombre: string, asunto: string, mensaje: string, a:
 
 export function emailBienvenida(nombre: string) {
   return {
-    asunto: "💋 ¡Ya eres de BESO!",
+    asunto: "¡Ya eres de BESO!",
     html: marco(`¡Ya eres de BESO, ${esc(nombre)}!`,
       `<p>Te escribiremos por Instagram para añadirte a los grupos donde comentamos el libro cada domingo.</p>${boton("Ver el libro del mes", url("/#libro"))}`),
   };
@@ -80,7 +80,7 @@ export function emailBienvenida(nombre: string) {
 /** Para quien rellena «Únete» con un correo que ya era miembro. */
 export function emailYaEresDeBeso(nombre: string) {
   return {
-    asunto: "💋 Ya formabas parte de BESO",
+    asunto: "Ya formabas parte de BESO",
     html: marco(`¡Hola, ${esc(nombre)}!`,
       `<p>Alguien (seguramente tú) ha vuelto a rellenar «Únete a BESO» con este email, pero ya formabas parte del club, así que no hemos cambiado nada.</p>
 <p>Si quieres cambiar tus datos o volver a recibir la agenda, contesta a este email y lo hacemos nosotras.</p>${boton("Ver el libro del mes", url("/#libro"))}`),
@@ -99,11 +99,11 @@ export function emailAgenda(nombre: string, d: AgendaDatos, tokenBaja: string) {
     ? d.actividades.map((a) => `<li style="margin-bottom:8px">${a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · <b>${esc(a.titulo)}</b>${a.precio_voluntad ? " · la voluntad" : a.precio > 0 ? ` · ${a.precio} €` : ""} · <a href="${url("/#actividades")}" style="color:#D23A2C">Apúntate</a></li>`).join("")
     : "<li>Pronto anunciaremos nuevas actividades.</li>";
   return {
-    asunto: `💋 La agenda BESO de ${d.mesTexto}`,
+    asunto: `La agenda BESO de ${d.mesTexto}`,
     html: marco(`La agenda de ${d.mesTexto}`,
       `${d.mensaje ? `<p style="line-height:1.6">${esc(d.mensaje).replace(/\n/g, "<br>")}</p>` : ""}
-${d.libro ? `<p>📖 <b>Libro del mes:</b> «${esc(d.libro.titulo)}», de ${esc(d.libro.autora)}</p>` : ""}
-<p>📅 <b>Próximas actividades</b></p><ul style="padding-left:18px;line-height:1.5">${acts}</ul>${boton("Ver la web", url("/"))}`,
+${d.libro ? `<p><b>Libro del mes:</b> «${esc(d.libro.titulo)}», de ${esc(d.libro.autora)}</p>` : ""}
+<p><b>Próximas actividades</b></p><ul style="padding-left:18px;line-height:1.5">${acts}</ul>${boton("Ver la web", url("/"))}`,
       `Recibes este email porque te uniste a BESO y pediste la agenda. <a href="${url(`/baja/${tokenBaja}`)}" style="color:#7a4a46">Darme de baja</a><br>`),
   };
 }
@@ -111,7 +111,7 @@ ${d.libro ? `<p>📖 <b>Libro del mes:</b> «${esc(d.libro.titulo)}», de ${esc(
 export function emailMagazine(nombre: string, m: { numero: number; titulo: string; portada_url: string | null }, tokenBaja: string) {
   const leer = url(`/revista/${m.numero}`);
   return {
-    asunto: `💋 Ya está aquí BESO Magazine #${m.numero}`,
+    asunto: `Ya está aquí BESO Magazine #${m.numero}`,
     html: marco(`¡Nuevo número de BESO Magazine!`,
       `<p>Hola, ${esc(nombre)}:</p>
 <p>Ya puedes leer el número ${m.numero}: <b>${esc(m.titulo)}</b>. Reseñas, horóscopo lector, entrevistas y todo lo que pasa en el club.</p>

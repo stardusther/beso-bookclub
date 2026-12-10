@@ -3,6 +3,7 @@ import { Tiendas } from "./Tiendas";
 import { diaNum, mesCorto, fechaCorta, hora } from "@/lib/fechas";
 import { ritmoDeLectura } from "@/lib/ritmo";
 import type { ActividadPublica, Libro } from "@/lib/tipos";
+import { IconoMensaje } from "@/components/Logo";
 
 function hoyGranada() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
@@ -19,7 +20,7 @@ export function LibroDelMes({ libro, final }: { libro: Libro; final: ActividadPu
           <img className="portada-img" src={libro.portada_url} alt={`Portada de ${libro.titulo}`} />
         ) : (
           <div className="portada" aria-hidden="true">
-            <div className="copos">❄ ❄ ❄</div>
+            <div className="copos">✻ ✻ ✻</div>
             <div className="t">{libro.titulo}</div>
             <div className="a">{libro.autora}</div>
           </div>
@@ -49,7 +50,7 @@ export function LibroDelMes({ libro, final }: { libro: Libro; final: ActividadPu
         )}
 
         <div className="online">
-          <span className="online-ico" aria-hidden="true">💬</span>
+          <span className="online-ico"><IconoMensaje /></span>
           <div><b>Lo comentamos cada domingo, online</b>
             <span className="muted">En los grupos del club. ¿Aún no estás? Únete y te añadimos.</span></div>
           {libro.enlace_comentarios

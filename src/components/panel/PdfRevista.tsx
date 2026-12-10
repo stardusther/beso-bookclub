@@ -81,11 +81,11 @@ export function PdfRevista({ actuales }: { actuales: number }) {
     <div>
       <label className="subir" aria-busy={trabajando}>
         {estado.fase === "trabajando" ? (
-          <>⏳ Preparando las páginas: {estado.hechas} de {estado.total}…<br /><small>No cierres esta página</small></>
+          <>Preparando las páginas: {estado.hechas} de {estado.total}…<br /><small>No cierres esta página</small></>
         ) : estado.fase === "lista" ? (
-          <>✅ {estado.urls.length} páginas listas. Pulsa «Guardar» para publicarlas.<br /><small>Pulsa aquí para elegir otro PDF</small></>
+          <>{estado.urls.length} páginas listas. Pulsa «Guardar» para publicarlas.<br /><small>Pulsa aquí para elegir otro PDF</small></>
         ) : (
-          <>📄 {actuales > 0 ? `Ahora hay ${actuales} páginas. Elige otro PDF para cambiarlas` : "Elige el PDF de la revista"}<br /><small>Se convierte en imágenes en tu navegador; puede tardar un minuto</small></>
+          <>{actuales > 0 ? `Ahora hay ${actuales} páginas. Elige otro PDF para cambiarlas` : "Elige el PDF de la revista"}<br /><small>Se convierte en imágenes en tu navegador; puede tardar un minuto</small></>
         )}
         <input type="file" accept="application/pdf" onChange={elegir} disabled={trabajando} />
       </label>

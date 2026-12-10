@@ -21,7 +21,7 @@ export default async function Cancelar({ params, searchParams }: { params: Promi
         {!data ? (
           <><h1>Ups</h1><p>Este enlace no es válido. Si necesitas ayuda, escríbenos por Instagram.</p></>
         ) : data.estado === "cancelada" || hecho ? (
-          <><h1>Plaza liberada</h1><p>Gracias por avisar, {data.nombre}. ¡Te esperamos en la próxima! 💋</p><Link className="btn" href="/#actividades">Ver otras actividades</Link></>
+          <><h1>Plaza liberada</h1><p>Gracias por avisar, {data.nombre}. ¡Te esperamos en la próxima!</p><Link className="btn" href="/#actividades">Ver otras actividades</Link></>
         ) : (
           <>
             <h1>¿Liberas tu plaza?</h1>

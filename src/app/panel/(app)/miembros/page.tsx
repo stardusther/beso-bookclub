@@ -17,7 +17,7 @@ export default async function Miembros({ searchParams }: { searchParams: Promise
   return (
     <>
       <div className="titulo"><h2 className="groovy">Miembros del club</h2>
-        <a className="btn ghost" href="/panel/descargar">⬇ Descargar lista</a></div>
+        <a className="btn ghost" href="/panel/descargar">Descargar lista</a></div>
       <form className="filtro-barra" role="search">
         <div className="f" style={{ flex: "1 1 260px", maxWidth: 420 }}>
           <label htmlFor="q" className="sr-only">Buscar</label>

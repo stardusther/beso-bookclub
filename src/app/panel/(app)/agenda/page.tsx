@@ -33,8 +33,8 @@ export default async function Agenda() {
               <div className="cuerpo">
                 <div className="f"><label htmlFor="mensaje">Un mensaje vuestro (opcional)</label>
                   <textarea id="mensaje" name="mensaje" rows={3} placeholder="¡Hola! Este mes empezamos con…" /></div>
-                <p><b>📖 Libro del mes:</b> {libro ? `«${libro.titulo}», de ${libro.autora}` : <span className="muted">aún no está puesto</span>}</p>
-                <p><b>📅 Próximas actividades</b></p>
+                <p><b>Libro del mes:</b> {libro ? `«${libro.titulo}», de ${libro.autora}` : <span className="muted">aún no está puesto</span>}</p>
+                <p><b>Próximas actividades</b></p>
                 <ul style={{ paddingLeft: 18, margin: 0 }}>
                   {acts?.length ? acts.map((a) => <li key={a.id}>{a.fecha_por_concretar ? "Fecha por concretar" : fechaLarga(a.inicio)} · {a.titulo}{a.precio_voluntad ? " · la voluntad" : Number(a.precio) > 0 ? ` · ${Number(a.precio)} €` : ""}</li>)
                     : <li className="muted">No hay actividades próximas</li>}

@@ -9,7 +9,6 @@ function Formulario() {
   const error = useSearchParams().get("error");
   return estado.enviado ? (
     <>
-      <p style={{ fontSize: 40, margin: 0 }}>💌</p>
       <p><b>Mira tu email.</b><br />Si es un email de organizadora, te acaba de llegar un enlace para entrar. Caduca en una hora.</p>
     </>
   ) : (

@@ -6,6 +6,33 @@ Web del club de lectura BESO (Granada): libro del mes con ritmo de lectura, acti
 
 **Stack:** Next.js 16 (App Router) · Supabase (Postgres + RLS, Auth por enlace mágico, Storage) · Brevo (emails) · Vercel (hosting + cron).
 
+## Capturas
+
+Con los datos de ejemplo de `supabase/seed.sql`.
+
+![Portada de la web](docs/capturas/portada.jpg)
+
+**Votación del libro del mes:** se toca un libro, se deja el email y, al acabar el plazo, el más votado pasa solo a ser el libro del mes.
+
+![Votación del libro del mes](docs/capturas/votacion.jpg)
+
+**Actividades** con aforo y lista de espera:
+
+![Actividades](docs/capturas/actividades.jpg)
+
+**En el móvil:**
+
+<p>
+  <img src="docs/capturas/movil-portada.jpg" alt="Portada en el móvil" width="260">
+  <img src="docs/capturas/movil-votacion.jpg" alt="Votación en el móvil" width="260">
+  <img src="docs/capturas/movil-panel.jpg" alt="Panel en el móvil" width="260">
+</p>
+
+**Panel de las organizadoras:**
+
+![Resumen del panel](docs/capturas/panel.jpg)
+![Votación en el panel](docs/capturas/panel-votacion.jpg)
+
 ## Desarrollo local
 
 Requisitos: Node 20+, pnpm y Docker.

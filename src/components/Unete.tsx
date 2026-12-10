@@ -11,7 +11,7 @@ export function Unete() {
         <p>Hazte del club: te añadimos a los grupos donde comentamos el libro cada domingo y, si quieres, te mandamos por email la agenda del mes y cada número de la revista.</p>
       </div>
       {res?.ok ? (
-        <p className="gracias">¡Ya eres de BESO, {res.nombre}! Te escribimos por Instagram para añadirte a los grupos.</p>
+        <div className="gracias"><span className="beso-sello" aria-hidden="true">💋</span><p>¡Ya eres de BESO, {res.nombre}! Te escribimos por Instagram para añadirte a los grupos.</p></div>
       ) : (
         <form action={accion} className="campos">
           <input type="text" name="web" tabIndex={-1} autoComplete="off" className="sr-only" aria-hidden="true" />

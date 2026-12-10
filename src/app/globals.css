@@ -194,7 +194,6 @@
   .check input{width:18px;height:18px;accent-color:var(--rojo);margin-top:2px}
   .cerrar{float:right;background:none;border:0;font-size:26px;cursor:pointer;color:var(--tinta-suave);line-height:1}
   .ok{text-align:center}
-  .ok .beso{font-size:64px;line-height:1;margin:6px 0}
   .ok .entrada{background:#fff;border-radius:12px;padding:16px;margin:16px 0;text-align:left;box-shadow:var(--sombra);font-size:14.5px}
   .ok .acciones{display:grid;gap:10px}
   /* ---------- Ritmo de lectura ---------- */
@@ -233,7 +232,9 @@
   .news form{display:flex;gap:8px;flex-wrap:wrap}
   .news input{flex:1 1 200px;font:16px var(--f-texto);padding:12px 16px;border-radius:999px;border:0;min-height:44px}
   .news .btn{background:var(--tinta)}
-  .news .gracias{font-weight:500}
+  .news .gracias{font-weight:500;display:flex;gap:14px;align-items:center}
+  .news .gracias p{margin:0}
+  .news .beso-sello{flex:none;width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:28px;transform:rotate(-12deg);box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
   @media (max-width:760px){.news{grid-template-columns:1fr;padding:24px}}
 
   /* ---------- Dónde comprarlo ---------- */

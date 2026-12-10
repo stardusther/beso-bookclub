@@ -4,7 +4,6 @@ import { useActionState, useState, type CSSProperties } from "react";
 import { votar, type ResultadoVoto } from "@/app/acciones";
 import { fechaLarga, hora } from "@/lib/fechas";
 import type { Candidata, Recuento, Votacion as TVotacion } from "@/lib/tipos";
-import { Labios } from "@/components/Logo";
 
 /** Colores de las portadas dibujadas cuando no hay foto (verde, rosa, mostaza, vino, azul tinta). */
 const TONOS = [["#2f5d50", "#14302a"], ["#b8577a", "#5b2238"], ["#c9853f", "#6b3a14"], ["#7b2d3a", "#3a1016"], ["#3d4f6b", "#1c2638"]];
@@ -106,7 +105,7 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
                   <span className="vt-hojas" aria-hidden="true" />
                   <Portada c={c} i={i} />
                   <span className="vt-cinta" aria-hidden="true" />
-                  <span className="vt-beso" aria-hidden="true"><Labios /></span>
+                  <span className="vt-beso" aria-hidden="true">💋</span>
                 </span>
                 <span className="vt-ficha">
                   <span className="tit">{c.titulo}</span>
@@ -130,11 +129,11 @@ export function Votacion({ votacion: v, resultados, cerrada, nombreMes }: {
                   style={{ "--h": `${ALTURAS[i % ALTURAS.length]}px`, background: `linear-gradient(90deg,${a},${b})` } as CSSProperties}>
                   <span className="t" aria-hidden="true">{c.titulo}</span>
                   <span className="a" aria-hidden="true">{iniciales(c.autora)}</span>
-                  <span className="vt-beso" aria-hidden="true"><Labios /></span>
+                  <span className="vt-beso" aria-hidden="true">💋</span>
                 </button>
               );
             })}
-            <span className="vt-sujeta" aria-hidden="true"><Labios /></span>
+            <span className="vt-sujeta" aria-hidden="true">💋</span>
           </div>
           <div className="vt-fichalomo" aria-live="polite">
             {fichaLomo ? (

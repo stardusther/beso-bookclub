@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { inscribirse, type ResultadoInscripcion } from "@/app/acciones";
 import { cuando, diaNum, diaSemana, mesCorto, rangoHoras } from "@/lib/fechas";
 import { mapsUrl, type ActividadPublica, type TipoActividad } from "@/lib/tipos";
-import { Labios } from "@/components/Logo";
 
 const FILTROS: { id: "todas" | TipoActividad; texto: string }[] = [
   { id: "todas", texto: "Todas" },
@@ -121,7 +120,6 @@ export function Inscripcion({ actividad: a, cerrar }: { actividad: ActividadPubl
         <button className="cerrar" aria-label="Cerrar" onClick={cerrar}>×</button>
         {res?.ok ? (
           <div className="ok">
-            <div className="beso" aria-hidden="true"><Labios /></div>
             <h3 className="groovy" style={{ color: "var(--rojo)", fontSize: 30 }}>
               {res.estado === "confirmada" ? "¡Plaza reservada!" : "¡Estás en la lista!"}
             </h3>
